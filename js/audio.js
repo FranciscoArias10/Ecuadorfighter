@@ -85,6 +85,8 @@ const REVISHHH_HUEVAS_1 = new Audio("assets/revishhh/huevas_1.mp3");
 REVISHHH_HUEVAS_1.volume = 0.85;
 const REVISHHH_HUEVAS_2 = new Audio("assets/revishhh/huevas_2.mp3");
 REVISHHH_HUEVAS_2.volume = 0.96;
+const LENIN_AUDIO = new Audio("assets/lenin/no_hay_texto.mp3");
+LENIN_AUDIO.volume = 0.94;
 let huevasToggle = 0;
 
 function playClip(a) {
@@ -102,6 +104,7 @@ function stopClip(a) {
 
 function playDonDiablo() { playClip(DON_DIABLO_AUDIO); queueNetEv("don_diablo"); }
 function playBandido()   { playClip(BUCARAM_BANDIDO_AUDIO); queueNetEv("bandido"); }
+function playLenin()     { playClip(LENIN_AUDIO); queueNetEv("lenin_special"); }
 function playHuevas() {
   const use2 = (huevasToggle++ % 2) === 1;
   playClip(use2 ? REVISHHH_HUEVAS_2 : REVISHHH_HUEVAS_1);
@@ -110,6 +113,7 @@ function playHuevas() {
 function stopAllClips()  {
   stopClip(DON_DIABLO_AUDIO);
   stopClip(BUCARAM_BANDIDO_AUDIO);
+  stopClip(LENIN_AUDIO);
   stopClip(REVISHHH_HUEVAS_1);
   stopClip(REVISHHH_HUEVAS_2);
   queueNetEv("stop_clips");
@@ -123,11 +127,13 @@ function queueNetEv(ev) {
 function playNetEv(ev) {
   if (ev === "don_diablo") playClip(DON_DIABLO_AUDIO);
   else if (ev === "bandido") playClip(BUCARAM_BANDIDO_AUDIO);
+  else if (ev === "lenin_special") playClip(LENIN_AUDIO);
   else if (ev === "huevas_1") playClip(REVISHHH_HUEVAS_1);
   else if (ev === "huevas_2") playClip(REVISHHH_HUEVAS_2);
   else if (ev === "stop_clips") {
     stopClip(DON_DIABLO_AUDIO);
     stopClip(BUCARAM_BANDIDO_AUDIO);
+    stopClip(LENIN_AUDIO);
     stopClip(REVISHHH_HUEVAS_1);
     stopClip(REVISHHH_HUEVAS_2);
   }

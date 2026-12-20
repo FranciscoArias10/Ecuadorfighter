@@ -49,6 +49,7 @@ class Fighter {
     if (key === "s") {
       Object.assign(m, SPECIALS[this.def.special.type], this.def.special);
       if (this.def.id === "bucaram") playBandido();
+      else if (this.def.id === "lenin") playLenin();
       else SFX.special();
     }
     this.move = m;
