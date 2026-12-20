@@ -49,8 +49,10 @@ class Fighter {
     if (key === "s") {
       Object.assign(m, SPECIALS[this.def.special.type], this.def.special);
       if (this.def.id === "bucaram") playBandido();
-      else if (this.def.id === "lenin") playLenin();
-      else SFX.special();
+      else if (this.def.id === "lenin") {
+        playLenin();
+        this.callout = { text: "¡NO HAY TEXTO!", t: 0, max: 66, switchAt: 999, color: "#6ef2ff" };
+      } else SFX.special();
     }
     this.move = m;
     this.force("attack");
