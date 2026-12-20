@@ -53,6 +53,56 @@ addEventListener("keydown", (e) => {
 addEventListener("keyup", (e) => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 
+function canvasPos(e) {
+  const r = cv.getBoundingClientRect();
+  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+}
+
+function inBox(p, b) {
+  return p.x >= b.x && p.x <= b.x + b.w && p.y >= b.y && p.y <= b.y + b.h;
+}
+
+cv.addEventListener("mousemove", (e) => {
+  if (scene !== "title") { cv.style.cursor = "default"; return; }
+  const p = canvasPos(e);
+  let hit = inBox(p, TITLE_MUTE_BTN) || inBox(p, TITLE_FS_BTN);
+  for (let i = 0; i < TITLE_OPTS.length; i++) {
+    const yy = TITLE_MENU_Y + i * TITLE_MENU_STEP;
+    if (p.x >= TITLE_MENU_X - 10 && p.x <= TITLE_MENU_X + TITLE_MENU_W + 12 && p.y >= yy - 20 && p.y <= yy + 20) {
+      if (titleIdx !== i) { titleIdx = i; SFX.select(); }
+      hit = true;
+      break;
+    }
+  }
+  cv.style.cursor = hit ? "pointer" : "default";
+});
+
+cv.addEventListener("click", (e) => {
+  if (scene !== "title") return;
+  initAudio();
+  const p = canvasPos(e);
+  if (inBox(p, TITLE_MUTE_BTN)) { toggleMute(); return; }
+  if (inBox(p, TITLE_FS_BTN)) {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (err) {}
+    return;
+  }
+  for (let i = 0; i < TITLE_OPTS.length; i++) {
+    const yy = TITLE_MENU_Y + i * TITLE_MENU_STEP;
+    if (p.x >= TITLE_MENU_X - 10 && p.x <= TITLE_MENU_X + TITLE_MENU_W + 12 && p.y >= yy - 20 && p.y <= yy + 20) {
+      titleIdx = i;
+      SFX.confirm();
+      const opt = TITLE_OPTS[i];
+      if (opt.mode === "controls") scene = "controls";
+      else if (opt.mode === "online") { scene = "online"; NET.error = ""; NET.status = ""; updateOnlineOverlay(); }
+      else { G.mode = opt.mode; goSelect(); }
+      return;
+    }
+  }
+});
+
 function step() {
   frameN++;
   switch (scene) {

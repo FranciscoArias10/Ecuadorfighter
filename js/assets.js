@@ -110,7 +110,8 @@ function initAssets() {
       spr: {},
       card: loadImg(`assets/${id}/portrait_card.png`),
       hud: loadImg(`assets/${id}/portrait_hud.png`),
-      hero: loadImg(`assets/${id}/select_hero.png`)
+      hero: loadImg(`assets/${id}/select_hero.png`),
+      port: loadImg(`assets/${id}/portrait.png`)
     };
     for (const p in SPRITE_META[id]) c.spr[p] = loadImg(`assets/${id}/sprites/${p}.png`);
     ASSETS.chars[id] = c;

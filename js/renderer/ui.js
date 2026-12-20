@@ -68,29 +68,305 @@ function drawGameBanner(cx, cy, t) {
   ctx.restore();
 }
 
+const TITLE_COLLAGE_BACK = [
+  { id: "lenin", cx: 482, by: 360, size: 218, flip: false },
+  { id: "lucio", cx: 616, by: 338, size: 228, flip: false },
+  { id: "noboa", cx: 748, by: 348, size: 224, flip: false },
+  { id: "luisa", cx: 876, by: 368, size: 222, flip: true }
+];
+
+const TITLE_COLLAGE_FRONT = [
+  { id: "bucaram",  cx: 446, by: 544, size: 264, flip: false },
+  { id: "luisao",   cx: 884, by: 544, size: 262, flip: true },
+  { id: "revishhh", cx: 746, by: 544, size: 274, flip: false },
+  { id: "correa",   cx: 604, by: 544, size: 300, flip: false }
+];
+
+let TITLE_BACK_CANVAS = null;
+function getTitleBackCanvas() {
+  if (!TITLE_BACK_CANVAS) {
+    TITLE_BACK_CANVAS = document.createElement("canvas");
+    TITLE_BACK_CANVAS.width = W;
+    TITLE_BACK_CANVAS.height = H;
+  }
+  return TITLE_BACK_CANVAS;
+}
+
+const TITLE_SHORT_LABELS = ["ARCADE (CPU)", "VS LOCAL", "VS ONLINE", "ENTRENAMIENTO", "CONTROLES"];
+const TITLE_MENU_X = 36, TITLE_MENU_Y = 248, TITLE_MENU_STEP = 44, TITLE_MENU_W = 286;
+const TITLE_MUTE_BTN = { x: 866, y: 492, w: 36, h: 34 };
+const TITLE_FS_BTN   = { x: 908, y: 492, w: 36, h: 34 };
+
+function drawTitleBg(t) {
+  // Cielo synthwave crepuscular
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, "#07031e");
+  sky.addColorStop(0.42, "#190a4d");
+  sky.addColorStop(0.68, "#47115e");
+  sky.addColorStop(0.84, "#240a48");
+  sky.addColorStop(1, "#090421");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, W, H);
+
+  // Estrellas y cometas diagonales retro
+  const r = rng(108);
+  ctx.save();
+  for (let i = 0; i < 72; i++) {
+    const sx = r() * W, sy = r() * 320;
+    ctx.globalAlpha = 0.25 + 0.65 * Math.abs(Math.sin(t * 0.04 + i * 1.9));
+    ctx.fillStyle = i % 7 === 0 ? "#7ef5ff" : (i % 9 === 0 ? "#ff9be0" : "#ffffff");
+    const sz = i % 6 === 0 ? 3 : 2;
+    ctx.fillRect(sx | 0, sy | 0, sz, sz);
+  }
+  ctx.globalAlpha = 0.45;
+  ctx.strokeStyle = "#5ae9ff";
+  ctx.lineWidth = 2;
+  for (let i = 0; i < 3; i++) {
+    const off = ((t * 1.4 + i * 320) % 1080) - 80;
+    ctx.beginPath();
+    ctx.moveTo(off + 140, 20 + i * 48);
+    ctx.lineTo(off + 40, 62 + i * 48);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Gran sol retro con franjas horizontales detrás del collage
+  const sunX = 672, sunY = 192, sunR = 166;
+  ctx.save();
+  const sglow = ctx.createRadialGradient(sunX, sunY, 40, sunX, sunY, 270);
+  sglow.addColorStop(0, "rgba(255,60,110,0.42)");
+  sglow.addColorStop(1, "rgba(255,60,110,0)");
+  ctx.fillStyle = sglow;
+  ctx.fillRect(sunX - 270, sunY - 270, 540, 540);
+
+  ctx.beginPath();
+  ctx.arc(sunX, sunY, sunR, 0, Math.PI * 2);
+  ctx.clip();
+  const sunG = ctx.createLinearGradient(0, sunY - sunR, 0, sunY + sunR);
+  sunG.addColorStop(0, "#ffe45e");
+  sunG.addColorStop(0.42, "#ff7a28");
+  sunG.addColorStop(0.78, "#ff2268");
+  sunG.addColorStop(1, "#c20f5e");
+  ctx.fillStyle = sunG;
+  ctx.fillRect(sunX - sunR, sunY - sunR, sunR * 2, sunR * 2);
+  // Franjas oscuras clásicas synthwave en la mitad inferior
+  ctx.fillStyle = "#200a49";
+  for (let sy = sunY + 18; sy < sunY + sunR; sy += 14) {
+    const sh = 2 + ((sy - sunY) / 38) | 0;
+    ctx.fillRect(sunX - sunR, sy, sunR * 2, sh);
+  }
+  ctx.restore();
+
+  // Nubes violeta suaves cruzando el horizonte
+  ctx.save();
+  ctx.fillStyle = "rgba(44,16,86,0.68)";
+  const cx1 = ((t * 0.25) % (W + 260)) - 130;
+  rrect(cx1, 168, 170, 18, 9); ctx.fill();
+  rrect(cx1 + 38, 156, 98, 16, 8); ctx.fill();
+  const cx2 = ((t * 0.18 + 520) % (W + 260)) - 130;
+  rrect(cx2, 118, 150, 16, 8); ctx.fill();
+  rrect(cx2 + 28, 108, 90, 14, 7); ctx.fill();
+  ctx.restore();
+
+  // Silueta urbana estilo Quito + Monumento Mitad del Mundo
+  const horY = 392;
+  ctx.save();
+  const rb = rng(77);
+  ctx.fillStyle = "#14083a";
+  for (let bx = 0; bx < W; bx += 36) {
+    const bw = 28 + (rb() * 20) | 0;
+    const bh = 44 + (rb() * 96) | 0;
+    ctx.fillRect(bx, horY - bh, bw, bh);
+    // Ventanas encendidas retro
+    for (let wy = horY - bh + 8; wy < horY - 12; wy += 11) {
+      for (let wx = bx + 5; wx < bx + bw - 7; wx += 8) {
+        if (rb() > 0.56) {
+          ctx.fillStyle = rb() > 0.35 ? "#ffd86b" : "#6ef2ff";
+          ctx.fillRect(wx, wy, 4, 5);
+        }
+      }
+    }
+    ctx.fillStyle = "#14083a";
+  }
+
+  // Monumento Mitad del Mundo iluminado (echo del obelisco de la referencia)
+  const mx = 288;
+  ctx.fillStyle = "#dfd8ff";
+  ctx.beginPath();
+  ctx.moveTo(mx - 14, horY); ctx.lineTo(mx - 7, horY - 102); ctx.lineTo(mx + 7, horY - 102); ctx.lineTo(mx + 14, horY);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#b8a8ff";
+  ctx.fillRect(mx - 9, horY - 104, 18, 5);
+  circ(mx, horY - 114, 9, "#ffd23f", 1.5);
+  ctx.fillStyle = "#9884ff";
+  ctx.fillRect(mx - 20, horY - 14, 40, 14);
+
+  // Faroles cálidos y reflejo en agua/plaza
+  const wg = ctx.createLinearGradient(0, horY, 0, H);
+  wg.addColorStop(0, "#1f0842");
+  wg.addColorStop(0.2, "#10052c");
+  wg.addColorStop(1, "#050214");
+  ctx.fillStyle = wg;
+  ctx.fillRect(0, horY, W, H - horY);
+  for (let lx = 26; lx < W; lx += 54) {
+    ctx.fillStyle = "rgba(255,210,90,0.4)";
+    ctx.beginPath(); ctx.arc(lx, horY - 4, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff19b";
+    ctx.fillRect(lx - 2, horY - 6, 4, 4);
+    ctx.fillStyle = "rgba(255,190,70,0.22)";
+    ctx.fillRect(lx - 3, horY + 6, 6, 32 + ((lx * 3) % 24));
+  }
+  ctx.restore();
+}
+
+function drawTitleCollage(t) {
+  const prevS = ctx.imageSmoothingEnabled;
+  ctx.imageSmoothingEnabled = false;
+
+  const drawBust = (target, item, i, isBack) => {
+    const pack = ASSETS.chars[item.id];
+    const im = pack && imgOk(pack.port) ? pack.port : null;
+    if (!im) return;
+    const bob = Math.sin(t * 0.035 + i * 1.15) * (isBack ? 2 : 3);
+    target.save();
+    target.translate(item.cx, item.by + bob);
+    if (item.flip) target.scale(-1, 1);
+    if (isBack) target.filter = "brightness(0.92) saturate(0.96)";
+    target.drawImage(im, -item.size / 2, -item.size, item.size, item.size);
+    target.filter = "none";
+    target.restore();
+  };
+
+  // Fila trasera en capa offscreen con desvanecimiento suave inferior (cero cortes rectos)
+  const bc = getTitleBackCanvas();
+  const bctx = bc.getContext("2d");
+  bctx.clearRect(0, 0, W, H);
+  bctx.imageSmoothingEnabled = false;
+  TITLE_COLLAGE_BACK.forEach((it, i) => drawBust(bctx, it, i, true));
+  bctx.globalCompositeOperation = "destination-in";
+  const mask = bctx.createLinearGradient(0, 0, 0, 366);
+  mask.addColorStop(0, "rgba(0,0,0,1)");
+  mask.addColorStop(0.79, "rgba(0,0,0,1)");
+  mask.addColorStop(1, "rgba(0,0,0,0)");
+  bctx.fillStyle = mask;
+  bctx.fillRect(0, 0, W, H);
+  bctx.globalCompositeOperation = "source-over";
+  ctx.drawImage(bc, 0, 0);
+
+  TITLE_COLLAGE_FRONT.forEach((it, i) => drawBust(ctx, it, i + 4, false));
+
+  ctx.imageSmoothingEnabled = prevS;
+}
+
+function drawTitleLogo(t) {
+  ctx.save();
+  ctx.translate(42, 62);
+  ctx.rotate(-0.075);
+  ctx.transform(1, 0, -0.14, 1, 0, 0);
+  ctx.textAlign = "left";
+  ctx.textBaseline = "top";
+  ctx.lineJoin = "round";
+
+  const draw3DWord = (word, x, y, size, topC, midC, botC, sideC) => {
+    ctx.font = `${size}px "Tiny5 Duo","Tiny5",Impact,sans-serif`;
+    for (let d = 7; d >= 1; d--) {
+      ctx.fillStyle = d >= 5 ? "#08041c" : sideC;
+      ctx.fillText(word, x + d, y + d);
+    }
+    ctx.lineWidth = 10;
+    ctx.strokeStyle = "#08041c";
+    ctx.strokeText(word, x, y);
+    const gr = ctx.createLinearGradient(0, y, 0, y + size * 0.9);
+    gr.addColorStop(0, topC);
+    gr.addColorStop(0.5, midC);
+    gr.addColorStop(1, botC);
+    ctx.fillStyle = gr;
+    ctx.fillText(word, x, y);
+  };
+
+  const pulse = 1 + Math.sin(t * 0.045) * 0.012;
+  ctx.scale(pulse, pulse);
+  draw3DWord("ECUADOR", 0, 0, 66, "#ffffff", "#bce8ff", "#4c9eff", "#0b2c6b");
+  draw3DWord("FIGHTER", 8, 56, 76, "#fff8ad", "#ffd21f", "#ef4023", "#691019");
+  ctx.restore();
+}
+
 function drawTitle() {
-  arcadeBg(frameN);
-  const lx = [52, 130, 206, 282], rx = [678, 754, 830, 908];
-  lineup.forEach((d, i) => { d.t++; d.state = "select"; drawFighter(d, i < 4 ? lx[i] : rx[i - 4], 498, 0.78); });
-  drawGameBanner(480, 106, frameN);
-  txt("★ EDICIÓN CARONDELET ★", 480, 186, 20, "#9fd8ff", "center", "#000");
+  drawTitleBg(frameN);
+  drawTitleCollage(frameN);
 
-  ctx.fillStyle = "rgba(7,12,34,.86)"; rrect(330, 208, 300, 236, 12); ctx.fill();
-  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3; rrect(330, 208, 300, 236, 12); ctx.stroke();
+  // Sombra suave a la izquierda para máxima legibilidad del logo y menú
+  const lg = ctx.createLinearGradient(0, 0, 400, 0);
+  lg.addColorStop(0, "rgba(7,3,28,0.84)");
+  lg.addColorStop(0.68, "rgba(7,3,28,0.42)");
+  lg.addColorStop(1, "rgba(7,3,28,0)");
+  ctx.fillStyle = lg;
+  ctx.fillRect(0, 0, 400, H);
 
+  drawTitleLogo(frameN);
+
+  // Menú lateral limpio con cinta diagonal amarilla (sin caja pesada)
   TITLE_OPTS.forEach((o, i) => {
     const sel = i === titleIdx;
-    const yy = 240 + i * 42;
+    const yy = TITLE_MENU_Y + i * TITLE_MENU_STEP;
+    const label = TITLE_SHORT_LABELS[i] || o.label;
+    ctx.save();
+    ctx.translate(TITLE_MENU_X + (sel ? 6 : 0), yy);
     if (sel) {
-      const mg = ctx.createLinearGradient(344, 0, 616, 0);
-      mg.addColorStop(0, "rgba(255,210,63,.35)"); mg.addColorStop(1, "rgba(255,100,20,.25)");
-      ctx.fillStyle = mg; rrect(344, yy - 17, 272, 34, 8); ctx.fill();
-      ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2; ctx.stroke();
+      // Paralelogramo amarillo brillante estilo arcade
+      ctx.beginPath();
+      ctx.moveTo(4, -20); ctx.lineTo(TITLE_MENU_W + 10, -20);
+      ctx.lineTo(TITLE_MENU_W - 6, 20); ctx.lineTo(-10, 20);
+      ctx.closePath();
+      ctx.fillStyle = "#08041c";
+      ctx.save(); ctx.translate(4, 4); ctx.fill(); ctx.restore();
+      const rg = ctx.createLinearGradient(0, -20, TITLE_MENU_W, 20);
+      rg.addColorStop(0, "#fff078"); rg.addColorStop(0.65, "#ffc81a"); rg.addColorStop(1, "#ff8b14");
+      ctx.fillStyle = rg;
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#14110f";
+      ctx.stroke();
+      // Franja roja diagonal en el borde izquierdo
+      ctx.beginPath();
+      ctx.moveTo(4, -20); ctx.lineTo(14, -20); ctx.lineTo(0, 20); ctx.lineTo(-10, 20);
+      ctx.closePath();
+      ctx.fillStyle = "#ed1c24";
+      ctx.fill();
+      txt("▶ " + label, 22, 1, 25, "#14110f", "left", null);
+    } else {
+      const col = o.mode === "online" ? "#8affb0" : (o.mode === MODES.TRAINING ? "#7ef2ff" : "#f4f7ff");
+      ctx.transform(1, 0, -0.14, 1, 0, 0);
+      txt(label, 14, 1, 24, col, "left", "#08041c");
     }
-    const baseCol = o.mode === "online" ? "#7ef59b" : (o.mode === MODES.TRAINING ? "#6ef2ff" : "#fff");
-    txt((sel ? "▶ " : "") + o.label, 480, yy, sel ? 24 : 21, sel ? "#ffe46b" : baseCol, "center", "#000");
+    ctx.restore();
   });
-  if (frameN % 50 < 34) txt("ENTER para iniciar · W/S o ↑/↓ para elegir", 480, 468, 17, "#ffd23f", "center", "#000");
+
+  // Keycaps inferiores izquierdos
+  const drawKey = (x, y, w, k, lbl) => {
+    rrect(x, y, w, 26, 4);
+    ctx.fillStyle = "rgba(8,5,28,0.88)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#e8efff"; ctx.stroke();
+    txt(k, x + w / 2, y + 13, 14, "#fff", "center", null);
+    txt(lbl, x + w + 8, y + 13, 15, "#e8efff", "left", "#08041c");
+  };
+  drawKey(30, 494, 42, "↑↓", "MOVER");
+  drawKey(156, 494, 62, "ENTER", "ELEGIR");
+
+  // Iconos interactivos inferiores derechos (Audio / Pantalla completa)
+  const drawIconBtn = (b, sym, col) => {
+    rrect(b.x, b.y, b.w, b.h, 5);
+    ctx.fillStyle = "rgba(8,5,28,0.88)"; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "#e8efff"; ctx.stroke();
+    txt(sym, b.x + b.w / 2, b.y + b.h / 2 + 1, 18, col, "center", null, '"Segoe UI Symbol",Arial');
+  };
+  drawIconBtn(TITLE_MUTE_BTN, AUDIO_MUTED ? "🔇" : "🔊", AUDIO_MUTED ? "#ff7b7b" : "#ffe45e");
+  drawIconBtn(TITLE_FS_BTN, "⛶", "#fff");
+
+  // Scanlines CRT muy suaves y viñeta sutil
+  ctx.fillStyle = "rgba(0,0,0,0.09)";
+  for (let y = 0; y < H; y += 4) ctx.fillRect(0, y, W, 2);
 }
 
 function drawOnlineLobby() {
@@ -272,17 +548,28 @@ function drawHUD() {
   if (G.mode === MODES.TRAINING) {
     txt("∞", 480, 36, 44, "#6ef2ff", "center", null, "Arial");
     const dm = ["1: Quieto", "2: Agachado", "3: Bloqueo", "4: CPU"];
-    ctx.fillStyle = "rgba(6,10,28,.82)"; rrect(280, 68, 400, 26, 6); ctx.fill();
-    ctx.strokeStyle = "#6ef2ff"; ctx.lineWidth = 1.5; rrect(280, 68, 400, 26, 6); ctx.stroke();
-    txt(`ENTRENAMIENTO  ·  Dummy: ${dm[G.trDummy]}  ·  R: Reset`, 480, 81, 14, "#fff", "center", null);
-    ctx.fillStyle = "rgba(6,10,28,.75)"; rrect(342, 482, 276, 22, 5); ctx.fill();
-    txt(`1-4 Dummy  ·  Último golpe: ${G.trLastHit}  ·  ESC Salir`, 480, 493, 13, "#ffd23f", "center", null);
+    const trTop = `ENTRENAMIENTO  ·  Dummy: ${dm[G.trDummy]}  ·  R: Reset`;
+    ctx.font = '14px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    const tw = Math.max(430, Math.ceil(ctx.measureText(trTop).width + 32));
+    ctx.fillStyle = "rgba(6,10,28,.86)"; rrect(480 - tw / 2, 78, tw, 26, 6); ctx.fill();
+    ctx.strokeStyle = "#6ef2ff"; ctx.lineWidth = 1.5; rrect(480 - tw / 2, 78, tw, 26, 6); ctx.stroke();
+    txt(trTop, 480, 91, 14, "#fff", "center", null);
+
+    const trBot = `1-4 Dummy  ·  Último golpe: ${G.trLastHit}  ·  ESC Salir`;
+    ctx.font = '13px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    const bw = Math.max(300, Math.ceil(ctx.measureText(trBot).width + 30));
+    ctx.fillStyle = "rgba(6,10,28,.82)"; rrect(480 - bw / 2, 478, bw, 24, 5); ctx.fill();
+    ctx.strokeStyle = "rgba(255,210,63,.45)"; ctx.lineWidth = 1; rrect(480 - bw / 2, 478, bw, 24, 5); ctx.stroke();
+    txt(trBot, 480, 490, 13, "#ffd23f", "center", null);
   } else {
     const sec = Math.ceil(G.timer / 60);
     txt(String(sec), 480, 37, 40, sec <= 10 && tt % 30 < 15 ? "#ff4b3b" : "#fff", "center", null);
     if (G.mode === MODES.ONLINE) {
-      ctx.fillStyle = "rgba(6,10,28,.75)"; rrect(390, 66, 180, 20, 5); ctx.fill();
-      txt(`ONLINE · ${NET.code}`, 480, 76, 14, "#7ef59b", "center", null);
+      const olTxt = `ONLINE · ${NET.code}`;
+      ctx.font = '14px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+      const ow = Math.max(190, Math.ceil(ctx.measureText(olTxt).width + 26));
+      ctx.fillStyle = "rgba(6,10,28,.82)"; rrect(480 - ow / 2, 78, ow, 22, 5); ctx.fill();
+      txt(olTxt, 480, 89, 14, "#7ef59b", "center", null);
     }
   }
 }
@@ -349,10 +636,20 @@ function drawFightScene() {
     const k = 1 - G.freeze.t / 50, x = lerp(-W, 0, Math.min(1, k * 4));
     const w = G.freeze.who, is2 = G.freeze.num === 2;
     ctx.save(); ctx.translate(x, 0);
-    ctx.fillStyle = is2 ? "#b01222" : (w && w.def.id === "revishhh" ? "#d95b12" : (w ? w.def.top : "#222")); ctx.globalAlpha = 0.92; ctx.fillRect(0, 150, W, 80); ctx.globalAlpha = 1;
-    ctx.fillStyle = is2 ? "#ffeb3b" : "#ffd23f"; ctx.fillRect(0, 146, W, 4); ctx.fillRect(0, 230, W, 4);
-    txt(is2 ? "¡SÚPER 2!" : "¡SÚPER!", (G.freeze.side ? W - 120 : 120), 190, 30, "#ffd23f", "center", "#000");
-    txt(G.freeze.name.toUpperCase(), 480, 190, 56, "#fff", "center", "#000");
+    ctx.fillStyle = is2 ? "#b01222" : (w && w.def.id === "revishhh" ? "#d95b12" : (w ? w.def.top : "#222"));
+    ctx.globalAlpha = 0.94; ctx.fillRect(0, 144, W, 92); ctx.globalAlpha = 1;
+    ctx.fillStyle = is2 ? "#ffeb3b" : "#ffd23f"; ctx.fillRect(0, 140, W, 4); ctx.fillRect(0, 236, W, 4);
+    txt(is2 ? "★ ¡SÚPER 2! ★" : "★ ¡SÚPER! ★", 480, 162, 18, "#ffd23f", "center", "#14110f");
+    const sName = G.freeze.name.toUpperCase();
+    ctx.font = '46px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 7;
+    ctx.strokeStyle = "#14110f";
+    ctx.strokeText(sName, 480, 204, W - 80);
+    ctx.fillStyle = "#fff";
+    ctx.fillText(sName, 480, 204, W - 80);
     ctx.restore();
   }
 }

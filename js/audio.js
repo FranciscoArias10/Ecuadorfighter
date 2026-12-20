@@ -4,6 +4,13 @@
 "use strict";
 
 let AC = null;
+let AUDIO_MUTED = false;
+
+function toggleMute() {
+  AUDIO_MUTED = !AUDIO_MUTED;
+  if (AUDIO_MUTED) stopAllClips();
+  return AUDIO_MUTED;
+}
 
 function initAudio() {
   if (!AC) {
@@ -13,7 +20,7 @@ function initAudio() {
 }
 
 function tone(f, d, type = "square", v = 0.12, slide = 0) {
-  if (!AC) return;
+  if (!AC || AUDIO_MUTED) return;
   const t = AC.currentTime;
   const o = AC.createOscillator();
   const g = AC.createGain();
@@ -28,7 +35,7 @@ function tone(f, d, type = "square", v = 0.12, slide = 0) {
 }
 
 function noise(d, v = 0.3, freq = 1200) {
-  if (!AC) return;
+  if (!AC || AUDIO_MUTED) return;
   const n = Math.floor(AC.sampleRate * d);
   const b = AC.createBuffer(1, n, AC.sampleRate);
   const c = b.getChannelData(0);
@@ -59,6 +66,7 @@ const SFX = {
 };
 
 function say(t) {
+  if (AUDIO_MUTED) return;
   try {
     const u = new SpeechSynthesisUtterance(t);
     u.lang = "es-ES";
@@ -80,6 +88,7 @@ REVISHHH_HUEVAS_2.volume = 0.96;
 let huevasToggle = 0;
 
 function playClip(a) {
+  if (AUDIO_MUTED) return;
   try {
     a.currentTime = 0;
     const p = a.play();
