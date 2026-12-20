@@ -390,11 +390,7 @@ function drawOnlineLobby() {
   }
 }
 
-function drawControls() {
-  arcadeBg(frameN);
-  ctx.fillStyle = "rgba(6,10,28,.88)"; rrect(70, 42, 820, 456, 16); ctx.fill();
-  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3; rrect(70, 42, 820, 456, 16); ctx.stroke();
-  txt("CONTROLES", 480, 84, 44, "#ffd23f");
+function drawControlsTable(y0 = 140, step = 33, fs = 21) {
   const rows = [
     ["", "JUGADOR 1", "JUGADOR 2 (Local)"],
     ["Moverse", "A / D", "← / →"],
@@ -407,12 +403,20 @@ function drawControls() {
     ["Bloquear", "mantener atrás", "mantener atrás"]
   ];
   rows.forEach((r, i) => {
-    const y = 140 + i * 33;
+    const y = y0 + i * step;
     const c = i === 0 ? "#9fd8ff" : "#fff";
-    txt(r[0], 310, y, i ? 21 : 23, "#ffd23f", "right", "#000");
-    txt(r[1], 485, y, 22, c, "center", "#000");
-    txt(r[2], 700, y, 22, c, "center", "#000");
+    txt(r[0], 320, y, i ? fs : fs + 2, "#ffd23f", "right", "#000");
+    txt(r[1], 492, y, fs + 1, c, "center", "#000");
+    txt(r[2], 700, y, fs + 1, c, "center", "#000");
   });
+}
+
+function drawControls() {
+  arcadeBg(frameN);
+  ctx.fillStyle = "rgba(6,10,28,.88)"; rrect(70, 42, 820, 456, 16); ctx.fill();
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 3; rrect(70, 42, 820, 456, 16); ctx.stroke();
+  txt("CONTROLES", 480, 84, 44, "#ffd23f");
+  drawControlsTable(140, 33, 21);
   txt("En VS ONLINE ambos usan WASD o Flechas en su propia PC · Entrenamiento: 1-4 Dummy, R Reset", 480, 442, 15, "#6ef2ff", "center", "#000");
   txt("Bloqueo bajo: atrás + abajo · ESC = pausa · ENTER para volver", 480, 470, 16, "#ffd23f", "center", "#000");
 }
@@ -683,10 +687,46 @@ function drawResult() {
 }
 
 function drawPause() {
-  ctx.fillStyle = "rgba(0,0,0,.6)"; ctx.fillRect(0, 0, W, H);
-  txt("PAUSA", 480, 150, 70, "#ffd23f");
-  ["CONTINUAR", "REINICIAR PELEA", "ELEGIR PERSONAJES", "MENÚ PRINCIPAL"].forEach((o, i) => {
-    const sel = i === G.pauseIdx;
-    txt((sel ? "▶ " : "") + o, 480, 240 + i * 44, sel ? 32 : 26, sel ? "#ffd23f" : "#fff");
+  ctx.fillStyle = "rgba(4,6,18,.74)"; ctx.fillRect(0, 0, W, H);
+  // Panel arcade unificado con pestañas MENÚ | CONTROLES
+  ctx.fillStyle = "rgba(8,14,40,.94)"; rrect(80, 44, 800, 452, 14); ctx.fill();
+  ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 4; rrect(80, 44, 800, 452, 14); ctx.stroke();
+
+  txt("PAUSA", 480, 82, 46, "#ffd23f", "center", "#14110f");
+
+  // Pestañas superiores
+  const tabs = ["MENÚ", "CONTROLES"];
+  tabs.forEach((lbl, i) => {
+    const act = G.pauseTab === i;
+    const tx = 480 + (i === 0 ? -105 : 105);
+    ctx.fillStyle = act ? "#ffd23f" : "rgba(255,255,255,.1)";
+    rrect(tx - 92, 114, 184, 34, 6); ctx.fill();
+    ctx.strokeStyle = act ? "#14110f" : "#4f64a8"; ctx.lineWidth = 2; ctx.stroke();
+    txt(lbl, tx, 131, 18, act ? "#14110f" : "#cfe0ff", "center", null);
   });
+
+  if (G.pauseTab === 1) {
+    drawControlsTable(178, 28, 19);
+    const modeNote = G.mode === MODES.TRAINING
+      ? "ENTRENAMIENTO: 1-4 cambiar Dummy · R reiniciar ronda · Bloqueo bajo: atrás + abajo"
+      : G.mode === MODES.ONLINE
+        ? "VS ONLINE: ambos usan WASD o Flechas en su propia PC · Bloqueo bajo: atrás + abajo"
+        : "Bloqueo bajo: atrás + abajo · T×2 / O×2 = Segunda Súper (si el peleador tiene)";
+    txt(modeNote, 480, 440, 14, "#6ef2ff", "center", "#000");
+    txt("← / → cambiar pestaña  ·  ENTER / ESC volver al menú", 480, 468, 15, "#ffd23f", "center", "#000");
+  } else {
+    const opts = pauseOpts();
+    const startY = opts.length === 3 ? 238 : 210;
+    opts.forEach((o, i) => {
+      const sel = i === G.pauseIdx;
+      const yy = startY + i * 44;
+      if (sel) {
+        ctx.fillStyle = "rgba(255,210,63,.2)";
+        rrect(280, yy - 18, 400, 36, 7); ctx.fill();
+        ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 2; ctx.stroke();
+      }
+      txt((sel ? "▶ " : "") + o, 480, yy, sel ? 28 : 24, sel ? "#ffd23f" : "#fff", "center", "#14110f");
+    });
+    txt("↑ / ↓ elegir  ·  ← / → pestaña CONTROLES  ·  ENTER confirmar  ·  ESC continuar", 480, 468, 14, "#9fd8ff", "center", "#000");
+  }
 }

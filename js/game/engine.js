@@ -24,6 +24,7 @@ const G = {
   matchWinner: -1,
   paused: false,
   pauseIdx: 0,
+  pauseTab: 0,
   trDummy: 0,
   trLastHit: 0,
   trHealT: 0
@@ -59,7 +60,7 @@ function startRound() {
   for (const f of G.f) f.reset();
   G.proj = []; G.parts = []; G.timer = 99 * 60;
   G.phaseT = 0; G.hitstop = 0; G.freeze = null; G.slow = 0;
-  G.roundWinner = -1; G.paused = false;
+  G.roundWinner = -1; G.paused = false; G.pauseTab = 0;
   G.combo = [{ n: 0, t: 0 }, { n: 0, t: 0 }];
   G.trLastHit = 0; G.trHealT = 0;
   if (G.mode === MODES.TRAINING) {
@@ -104,32 +105,56 @@ function endRound() {
   }
 }
 
+function pauseOpts() {
+  if (G.mode === MODES.ONLINE && !NET.isHost) {
+    return ["CONTINUAR", "CONTROLES", "SALIR AL MENÚ"];
+  }
+  return ["CONTINUAR", "CONTROLES", "REINICIAR PELEA", "ELEGIR PERSONAJES", "MENÚ PRINCIPAL"];
+}
+
+function handlePauseInput(n) {
+  const opts = pauseOpts();
+  if (n.left || n.right) { G.pauseTab ^= 1; SFX.select(); return; }
+  if (G.pauseTab === 1) {
+    if (n.ok || n.back) { G.pauseTab = 0; SFX.select(); }
+    return;
+  }
+  if (n.up)   { G.pauseIdx = (G.pauseIdx + opts.length - 1) % opts.length; SFX.select(); }
+  if (n.down) { G.pauseIdx = (G.pauseIdx + 1) % opts.length; SFX.select(); }
+  if (n.back) { G.paused = false; G.pauseTab = 0; SFX.select(); return; }
+  if (n.ok) {
+    const choice = opts[G.pauseIdx];
+    SFX.confirm();
+    if (choice === "CONTROLES") { G.pauseTab = 1; return; }
+    G.paused = false;
+    G.pauseTab = 0;
+    if (choice === "REINICIAR PELEA") startMatch();
+    else if (choice === "ELEGIR PERSONAJES") { stopAllClips(); goSelect(); }
+    else if (choice === "MENÚ PRINCIPAL" || choice === "SALIR AL MENÚ") { stopAllClips(); netReset(); scene = "title"; updateOnlineOverlay(); }
+  }
+}
+
 /* ---------- actualización de pelea ---------- */
 function updateFight() {
-  // Invitado online: solo envía sus inputs y deja al anfitrión simular
+  const n = navAll();
+  // Invitado online: puede pausar localmente (ej. ver controles) sin desconectarse
   if (G.mode === MODES.ONLINE && !NET.isHost) {
-    if (tap(["Escape"])) { netReset(); scene = "title"; updateOnlineOverlay(); return; }
+    if (G.paused) {
+      handlePauseInput(n);
+      updateParts();
+      return;
+    }
+    if (tap(["Escape"])) { G.paused = true; G.pauseIdx = 0; G.pauseTab = 0; SFX.select(); return; }
     sendGuestInput();
     updateParts();
     return;
   }
 
-  const n = navAll();
   if (G.paused) {
-    if (n.up) { G.pauseIdx = (G.pauseIdx + 3) % 4; SFX.select(); }
-    if (n.down) { G.pauseIdx = (G.pauseIdx + 1) % 4; SFX.select(); }
-    if (n.back) G.paused = false;
-    if (n.ok) {
-      SFX.confirm();
-      const i = G.pauseIdx;
-      G.paused = false;
-      if (i === 1) startMatch();
-      else if (i === 2) { stopAllClips(); goSelect(); }
-      else if (i === 3) { stopAllClips(); netReset(); scene = "title"; updateOnlineOverlay(); }
-    }
+    handlePauseInput(n);
     return;
   }
-  if (tap(["Escape"]) && G.phase !== "ko") { G.paused = true; G.pauseIdx = 0; SFX.select(); return; }
+  if (tap(["Escape"]) && G.phase !== "ko") { G.paused = true; G.pauseIdx = 0; G.pauseTab = 0; SFX.select(); return; }
 
   if (G.mode === MODES.TRAINING) {
     if (tap(["Digit1"])) { G.trDummy = 0; SFX.select(); }
