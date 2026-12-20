@@ -262,6 +262,18 @@ html, body {
   animation: ol-pulse 1.6s ease-in-out infinite;
 }
 
+.ol-copy-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ol-copy-row .ef-btn {
+  padding: 10px 20px;
+  font-size: 18px;
+}
+
 .ol-join-stack {
   width: 100%;
   display: flex;

@@ -23,6 +23,41 @@ const NET = {
   snapTick: 0
 };
 
+const NET_ICE_SERVERS = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    { urls: "stun:global.stun.twilio.com:3478" }
+  ]
+};
+
+function copyTextSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(text).catch(() => copyTextFallback(text));
+  }
+  copyTextFallback(text);
+  return Promise.resolve();
+}
+
+function copyTextFallback(text) {
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+  } catch (e) {}
+}
+
+function buildInviteLink(code) {
+  const base = location.href.split("?")[0].split("#")[0];
+  return `${base}?sala=${encodeURIComponent(code)}`;
+}
+
 function genRoomCode() {
   let out = "";
   for (let i = 0; i < 6; i++) out += CODE_CHARS[(Math.random() * CODE_CHARS.length) | 0];
@@ -72,9 +107,7 @@ function netHostCreate() {
   NET.status = "Creando sala...";
   NET.error = "";
 
-  const peer = new Peer(NET_PREFIX + NET.code, {
-    config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] }
-  });
+  const peer = new Peer(NET_PREFIX + NET.code, { config: NET_ICE_SERVERS });
   NET.peer = peer;
 
   peer.on("open", () => {
@@ -119,13 +152,11 @@ function netGuestJoin(rawCode) {
   NET.status = `Conectando a ${code}...`;
   NET.error = "";
 
-  const peer = new Peer({
-    config: { iceServers: [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun1.l.google.com:19302" }] }
-  });
+  const peer = new Peer({ config: NET_ICE_SERVERS });
   NET.peer = peer;
 
   peer.on("open", () => {
-    const conn = peer.connect(NET_PREFIX + code, { reliable: false, serialization: "json" });
+    const conn = peer.connect(NET_PREFIX + code, { reliable: true, serialization: "json" });
     NET.conn = conn;
     setupNetConn(conn);
   });
@@ -192,11 +223,15 @@ function handleNetData(msg) {
     SEL.done = msg.done.slice();
     STG.idx = msg.stg | 0;
   } else if (msg.type === "start") {
+    stopAllClips();
+    G.mode = MODES.ONLINE;
     G.stage = msg.stg | 0;
     SEL.c = msg.c.slice();
     G.f = [new Fighter(CHARS[SEL.c[0]], 0), new Fighter(CHARS[SEL.c[1]], 1)];
     G.wins = [0, 0];
     G.round = 1;
+    G.paused = false;
+    G.pauseTab = 0;
     scene = "fight";
   } else if (msg.type === "st") {
     applyHostSnapshot(msg);
@@ -303,6 +338,7 @@ function updateOnlineOverlay() {
 
   const hint = document.getElementById("online-hint");
   const copyBtn = document.getElementById("btn-copy-code");
+  const copyLinkBtn = document.getElementById("btn-copy-link");
   const codeWrap = document.getElementById("room-code-wrap");
   const codeDisp = document.getElementById("room-code-display");
   const createBtn = document.getElementById("btn-create-room");
@@ -330,6 +366,23 @@ function updateOnlineOverlay() {
   if (codeWrap) codeWrap.hidden = !hasCode;
   if (codeDisp) codeDisp.textContent = hasCode ? NET.code : "------";
   if (copyBtn) copyBtn.style.display = hasCode ? "inline-block" : "none";
+  if (copyLinkBtn) copyLinkBtn.style.display = hasCode ? "inline-block" : "none";
+}
+
+function checkUrlRoomInvite() {
+  try {
+    const params = new URLSearchParams(location.search);
+    const sala = (params.get("sala") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+    if (sala.length >= 4) {
+      const input = document.getElementById("room-code-input");
+      if (input) input.value = sala;
+      scene = "online";
+      NET.role = "guest";
+      NET.error = "";
+      NET.status = `Código ${sala} cargado desde el link. ¡Pulsa UNIRSE!`;
+      updateOnlineOverlay();
+    }
+  } catch (e) {}
 }
 
 function bindOnlineUI() {
@@ -339,6 +392,7 @@ function bindOnlineUI() {
   const btnCreate = document.getElementById("btn-create-room");
   const btnJoin = document.getElementById("btn-join-room");
   const btnCopy = document.getElementById("btn-copy-code");
+  const btnCopyLink = document.getElementById("btn-copy-link");
   const btnBack = document.getElementById("btn-online-back");
   const input = document.getElementById("room-code-input");
 
@@ -361,11 +415,19 @@ function bindOnlineUI() {
   if (btnCreate) btnCreate.addEventListener("click", () => { initAudio(); netHostCreate(); });
   if (btnJoin) btnJoin.addEventListener("click", () => { initAudio(); netGuestJoin(input ? input.value : ""); });
   if (btnCopy) btnCopy.addEventListener("click", () => {
-    if (NET.code && navigator.clipboard) {
-      navigator.clipboard.writeText(NET.code).catch(() => {});
+    if (!NET.code) return;
+    copyTextSafe(NET.code).then(() => {
       NET.status = `¡Código ${NET.code} copiado! Compártelo con tu rival.`;
       updateOnlineOverlay();
-    }
+    });
+  });
+  if (btnCopyLink) btnCopyLink.addEventListener("click", () => {
+    if (!NET.code) return;
+    const link = buildInviteLink(NET.code);
+    copyTextSafe(link).then(() => {
+      NET.status = "¡Link de invitación copiado! Envíalo por WhatsApp o Discord.";
+      updateOnlineOverlay();
+    });
   });
   if (btnBack) btnBack.addEventListener("click", () => {
     netReset();

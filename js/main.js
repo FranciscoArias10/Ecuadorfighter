@@ -171,4 +171,5 @@ prevs = [dummy(CHARS[0], 1), dummy(CHARS[4], -1)];
 lineup = CHARS.map((c, i) => dummy(c, i < 4 ? 1 : -1));
 bindOnlineUI();
 updateOnlineOverlay();
+checkUrlRoomInvite();
 requestAnimationFrame(frame);
