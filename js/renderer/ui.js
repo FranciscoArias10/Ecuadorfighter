@@ -436,18 +436,20 @@ function drawSelect() {
     ell(x, 414, 82, 16, "rgba(0,0,0,.55)", 0);
     ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(x, 414, 76, 13, 0, 0, Math.PI * 2); ctx.stroke();
     drawFighter(prevs[i], x, 412, 1.42);
-    ctx.fillStyle = "rgba(8,12,32,.88)"; rrect(x - 106, 426, 212, 102, 10); ctx.fill();
-    ctx.strokeStyle = col; ctx.lineWidth = 3; rrect(x - 106, 426, 212, 102, 10); ctx.stroke();
-    ctx.fillStyle = col; rrect(x - 104, 428, 208, 28, 7); ctx.fill();
-    txt(c.name, x, 442, 17, "#fff", "center", "#000");
-    txt(c.nick, x, 469, 15, "#9fd8ff", "center", "#000");
-    txt("ESP: " + c.special.name, x, 485, 13, "#fff", "center", null);
-    if (c.super2) {
-      txt("S1(T): " + c.super.name, x, 501, 13, "#ffd23f", "center", null);
-      txt("S2(T×2): " + c.super2.name, x, 517, 13, "#ff6b6b", "center", null);
-    } else {
-      txt("SÚPER: " + c.super.name, x, 508, 14, "#ffd23f", "center", null);
-    }
+    ctx.fillStyle = "rgba(8,12,32,.88)"; rrect(x - 106, 432, 212, 82, 10); ctx.fill();
+    ctx.strokeStyle = col; ctx.lineWidth = 3; rrect(x - 106, 432, 212, 82, 10); ctx.stroke();
+    ctx.fillStyle = col; rrect(x - 104, 434, 208, 32, 7); ctx.fill();
+    // Nombre con margen para tildes (Á) y límite de ancho para nunca salirse de la tarjeta
+    ctx.font = '16px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.lineJoin = "round";
+    ctx.lineWidth = 3; ctx.strokeStyle = "#14110f";
+    ctx.strokeText(c.name, x, 452, 194);
+    ctx.fillStyle = "#fff"; ctx.fillText(c.name, x, 452, 194);
+    ctx.font = '14px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    ctx.lineWidth = 2.5; ctx.strokeText(c.nick, x, 479, 194);
+    ctx.fillStyle = "#9fd8ff"; ctx.fillText(c.nick, x, 479, 194);
+    ctx.font = '13px "Tiny5 Duo","Tiny5",Impact,sans-serif';
+    ctx.fillStyle = "#ffe45e"; ctx.fillText("ESP: " + c.special.name, x, 499, 194);
   }
 
   const cw = 104, ch = 120, gx = 480 - 2 * 112 + 4, gy = 138;
