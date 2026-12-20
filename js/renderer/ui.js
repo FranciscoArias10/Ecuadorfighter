@@ -314,14 +314,17 @@ function drawTitle() {
     ctx.save();
     ctx.translate(TITLE_MENU_X + (sel ? 6 : 0), yy);
     if (sel) {
-      // Paralelogramo amarillo brillante estilo arcade
+      const selTxt = "▶ " + label;
+      ctx.font = '22px "Tiny5 Duo","Tiny5",Impact,"Segoe UI Symbol",sans-serif';
+      const rw = Math.max(TITLE_MENU_W, Math.ceil(ctx.measureText(selTxt).width + 46));
+      // Paralelogramo amarillo brillante estilo arcade ajustado al ancho real del texto
       ctx.beginPath();
-      ctx.moveTo(4, -20); ctx.lineTo(TITLE_MENU_W + 10, -20);
-      ctx.lineTo(TITLE_MENU_W - 6, 20); ctx.lineTo(-10, 20);
+      ctx.moveTo(4, -20); ctx.lineTo(rw + 10, -20);
+      ctx.lineTo(rw - 6, 20); ctx.lineTo(-10, 20);
       ctx.closePath();
       ctx.fillStyle = "#08041c";
       ctx.save(); ctx.translate(4, 4); ctx.fill(); ctx.restore();
-      const rg = ctx.createLinearGradient(0, -20, TITLE_MENU_W, 20);
+      const rg = ctx.createLinearGradient(0, -20, rw, 20);
       rg.addColorStop(0, "#fff078"); rg.addColorStop(0.65, "#ffc81a"); rg.addColorStop(1, "#ff8b14");
       ctx.fillStyle = rg;
       ctx.fill();
@@ -334,7 +337,7 @@ function drawTitle() {
       ctx.closePath();
       ctx.fillStyle = "#ed1c24";
       ctx.fill();
-      txt("▶ " + label, 22, 1, 25, "#14110f", "left", null);
+      txt(selTxt, 20, 1, 22, "#14110f", "left", null);
     } else {
       const col = o.mode === "online" ? "#8affb0" : (o.mode === MODES.TRAINING ? "#7ef2ff" : "#f4f7ff");
       ctx.transform(1, 0, -0.14, 1, 0, 0);
