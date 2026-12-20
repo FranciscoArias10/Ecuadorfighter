@@ -1,0 +1,194 @@
+{
+  "character": "Daniel Noboa",
+  "id": "noboa",
+  "sheetSize": [
+    1230,
+    573
+  ],
+  "cellSize": [
+    205,
+    191
+  ],
+  "frames": {
+    "idle": {
+      "file": "sprites/idle.png",
+      "x": 54,
+      "y": 13,
+      "w": 96,
+      "h": 172,
+      "anchorX": 48,
+      "anchorY": 172,
+      "facing": "right"
+    },
+    "walk_1": {
+      "file": "sprites/walk_1.png",
+      "x": 267,
+      "y": 11,
+      "w": 81,
+      "h": 174,
+      "anchorX": 40,
+      "anchorY": 174,
+      "facing": "right"
+    },
+    "walk_2": {
+      "file": "sprites/walk_2.png",
+      "x": 461,
+      "y": 16,
+      "w": 103,
+      "h": 169,
+      "anchorX": 51,
+      "anchorY": 169,
+      "facing": "right"
+    },
+    "crouch": {
+      "file": "sprites/crouch.png",
+      "x": 667,
+      "y": 42,
+      "w": 100,
+      "h": 143,
+      "anchorX": 50,
+      "anchorY": 143,
+      "facing": "right"
+    },
+    "jump": {
+      "file": "sprites/jump.png",
+      "x": 877,
+      "y": 16,
+      "w": 90,
+      "h": 169,
+      "anchorX": 45,
+      "anchorY": 169,
+      "facing": "right"
+    },
+    "block": {
+      "file": "sprites/block.png",
+      "x": 1079,
+      "y": 17,
+      "w": 96,
+      "h": 168,
+      "anchorX": 48,
+      "anchorY": 168,
+      "facing": "right"
+    },
+    "punch": {
+      "file": "sprites/punch.png",
+      "x": 37,
+      "y": 205,
+      "w": 130,
+      "h": 171,
+      "anchorX": 46,
+      "anchorY": 171,
+      "facing": "right"
+    },
+    "kick": {
+      "file": "sprites/kick.png",
+      "x": 228,
+      "y": 205,
+      "w": 158,
+      "h": 171,
+      "anchorX": 53,
+      "anchorY": 171,
+      "facing": "right"
+    },
+    "crouch_punch": {
+      "file": "sprites/crouch_punch.png",
+      "x": 451,
+      "y": 249,
+      "w": 122,
+      "h": 127,
+      "anchorX": 43,
+      "anchorY": 127,
+      "facing": "right"
+    },
+    "crouch_kick": {
+      "file": "sprites/crouch_kick.png",
+      "x": 635,
+      "y": 267,
+      "w": 165,
+      "h": 109,
+      "anchorX": 56,
+      "anchorY": 109,
+      "facing": "right"
+    },
+    "jump_punch": {
+      "file": "sprites/jump_punch.png",
+      "x": 858,
+      "y": 213,
+      "w": 129,
+      "h": 163,
+      "anchorX": 56,
+      "anchorY": 163,
+      "facing": "right"
+    },
+    "jump_kick": {
+      "file": "sprites/jump_kick.png",
+      "x": 1038,
+      "y": 250,
+      "w": 179,
+      "h": 126,
+      "anchorX": 60,
+      "anchorY": 126,
+      "facing": "right"
+    },
+    "hit": {
+      "file": "sprites/hit.png",
+      "x": 47,
+      "y": 401,
+      "w": 110,
+      "h": 166,
+      "anchorX": 55,
+      "anchorY": 166,
+      "facing": "right"
+    },
+    "ko": {
+      "file": "sprites/ko.png",
+      "x": 211,
+      "y": 510,
+      "w": 193,
+      "h": 57,
+      "anchorX": 96,
+      "anchorY": 57,
+      "facing": "right"
+    },
+    "win": {
+      "file": "sprites/win.png",
+      "x": 471,
+      "y": 390,
+      "w": 82,
+      "h": 177,
+      "anchorX": 41,
+      "anchorY": 177,
+      "facing": "right"
+    },
+    "special": {
+      "file": "sprites/special.png",
+      "x": 635,
+      "y": 405,
+      "w": 164,
+      "h": 162,
+      "anchorX": 45,
+      "anchorY": 162,
+      "facing": "right"
+    },
+    "super": {
+      "file": "sprites/super.png",
+      "x": 864,
+      "y": 388,
+      "w": 116,
+      "h": 179,
+      "anchorX": 58,
+      "anchorY": 179,
+      "facing": "right"
+    },
+    "select_pose": {
+      "file": "sprites/select_pose.png",
+      "x": 1091,
+      "y": 389,
+      "w": 72,
+      "h": 178,
+      "anchorX": 36,
+      "anchorY": 178,
+      "facing": "right"
+    }
+  }
+}

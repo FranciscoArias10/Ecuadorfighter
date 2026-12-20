@@ -1,0 +1,194 @@
+{
+  "character": "Revishhh",
+  "id": "revishhh",
+  "sheetSize": [
+    1266,
+    582
+  ],
+  "cellSize": [
+    211,
+    194
+  ],
+  "frames": {
+    "idle": {
+      "file": "sprites/idle.png",
+      "x": 55,
+      "y": 18,
+      "w": 100,
+      "h": 170,
+      "anchorX": 50,
+      "anchorY": 170,
+      "facing": "right"
+    },
+    "walk_1": {
+      "file": "sprites/walk_1.png",
+      "x": 269,
+      "y": 13,
+      "w": 95,
+      "h": 175,
+      "anchorX": 47,
+      "anchorY": 175,
+      "facing": "right"
+    },
+    "walk_2": {
+      "file": "sprites/walk_2.png",
+      "x": 481,
+      "y": 14,
+      "w": 92,
+      "h": 174,
+      "anchorX": 46,
+      "anchorY": 174,
+      "facing": "right"
+    },
+    "crouch": {
+      "file": "sprites/crouch.png",
+      "x": 692,
+      "y": 49,
+      "w": 92,
+      "h": 139,
+      "anchorX": 46,
+      "anchorY": 139,
+      "facing": "right"
+    },
+    "jump": {
+      "file": "sprites/jump.png",
+      "x": 903,
+      "y": 29,
+      "w": 93,
+      "h": 159,
+      "anchorX": 46,
+      "anchorY": 159,
+      "facing": "right"
+    },
+    "block": {
+      "file": "sprites/block.png",
+      "x": 1110,
+      "y": 17,
+      "w": 101,
+      "h": 171,
+      "anchorX": 50,
+      "anchorY": 171,
+      "facing": "right"
+    },
+    "punch": {
+      "file": "sprites/punch.png",
+      "x": 36,
+      "y": 205,
+      "w": 138,
+      "h": 177,
+      "anchorX": 49,
+      "anchorY": 177,
+      "facing": "right"
+    },
+    "kick": {
+      "file": "sprites/kick.png",
+      "x": 233,
+      "y": 202,
+      "w": 166,
+      "h": 180,
+      "anchorX": 56,
+      "anchorY": 180,
+      "facing": "right"
+    },
+    "crouch_punch": {
+      "file": "sprites/crouch_punch.png",
+      "x": 460,
+      "y": 243,
+      "w": 134,
+      "h": 139,
+      "anchorX": 48,
+      "anchorY": 139,
+      "facing": "right"
+    },
+    "crouch_kick": {
+      "file": "sprites/crouch_kick.png",
+      "x": 651,
+      "y": 264,
+      "w": 175,
+      "h": 118,
+      "anchorX": 59,
+      "anchorY": 118,
+      "facing": "right"
+    },
+    "jump_punch": {
+      "file": "sprites/jump_punch.png",
+      "x": 880,
+      "y": 213,
+      "w": 139,
+      "h": 169,
+      "anchorX": 61,
+      "anchorY": 169,
+      "facing": "right"
+    },
+    "jump_kick": {
+      "file": "sprites/jump_kick.png",
+      "x": 1072,
+      "y": 242,
+      "w": 176,
+      "h": 140,
+      "anchorX": 59,
+      "anchorY": 140,
+      "facing": "right"
+    },
+    "hit": {
+      "file": "sprites/hit.png",
+      "x": 42,
+      "y": 409,
+      "w": 127,
+      "h": 167,
+      "anchorX": 63,
+      "anchorY": 167,
+      "facing": "right"
+    },
+    "ko": {
+      "file": "sprites/ko.png",
+      "x": 217,
+      "y": 510,
+      "w": 199,
+      "h": 66,
+      "anchorX": 99,
+      "anchorY": 66,
+      "facing": "right"
+    },
+    "win": {
+      "file": "sprites/win.png",
+      "x": 470,
+      "y": 394,
+      "w": 115,
+      "h": 182,
+      "anchorX": 57,
+      "anchorY": 182,
+      "facing": "right"
+    },
+    "special": {
+      "file": "sprites/special.png",
+      "x": 657,
+      "y": 414,
+      "w": 162,
+      "h": 162,
+      "anchorX": 58,
+      "anchorY": 162,
+      "facing": "right"
+    },
+    "super": {
+      "file": "sprites/super.png",
+      "x": 878,
+      "y": 403,
+      "w": 143,
+      "h": 173,
+      "anchorX": 71,
+      "anchorY": 173,
+      "facing": "right"
+    },
+    "select_pose": {
+      "file": "sprites/select_pose.png",
+      "x": 1116,
+      "y": 397,
+      "w": 88,
+      "h": 179,
+      "anchorX": 44,
+      "anchorY": 179,
+      "facing": "right"
+    }
+  }
+}

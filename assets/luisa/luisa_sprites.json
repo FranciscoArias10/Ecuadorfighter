@@ -1,0 +1,194 @@
+{
+  "character": "Luisa González",
+  "id": "luisa",
+  "sheetSize": [
+    1230,
+    549
+  ],
+  "cellSize": [
+    205,
+    183
+  ],
+  "frames": {
+    "idle": {
+      "file": "sprites/idle.png",
+      "x": 58,
+      "y": 9,
+      "w": 89,
+      "h": 168,
+      "anchorX": 44,
+      "anchorY": 168,
+      "facing": "right"
+    },
+    "walk_1": {
+      "file": "sprites/walk_1.png",
+      "x": 265,
+      "y": 9,
+      "w": 84,
+      "h": 168,
+      "anchorX": 42,
+      "anchorY": 168,
+      "facing": "right"
+    },
+    "walk_2": {
+      "file": "sprites/walk_2.png",
+      "x": 473,
+      "y": 8,
+      "w": 79,
+      "h": 169,
+      "anchorX": 39,
+      "anchorY": 169,
+      "facing": "right"
+    },
+    "crouch": {
+      "file": "sprites/crouch.png",
+      "x": 678,
+      "y": 51,
+      "w": 79,
+      "h": 126,
+      "anchorX": 39,
+      "anchorY": 126,
+      "facing": "right"
+    },
+    "jump": {
+      "file": "sprites/jump.png",
+      "x": 882,
+      "y": 21,
+      "w": 81,
+      "h": 156,
+      "anchorX": 40,
+      "anchorY": 156,
+      "facing": "right"
+    },
+    "block": {
+      "file": "sprites/block.png",
+      "x": 1083,
+      "y": 11,
+      "w": 89,
+      "h": 166,
+      "anchorX": 44,
+      "anchorY": 166,
+      "facing": "right"
+    },
+    "punch": {
+      "file": "sprites/punch.png",
+      "x": 44,
+      "y": 192,
+      "w": 117,
+      "h": 168,
+      "anchorX": 42,
+      "anchorY": 168,
+      "facing": "right"
+    },
+    "kick": {
+      "file": "sprites/kick.png",
+      "x": 232,
+      "y": 192,
+      "w": 151,
+      "h": 168,
+      "anchorX": 51,
+      "anchorY": 168,
+      "facing": "right"
+    },
+    "crouch_punch": {
+      "file": "sprites/crouch_punch.png",
+      "x": 458,
+      "y": 234,
+      "w": 109,
+      "h": 126,
+      "anchorX": 39,
+      "anchorY": 126,
+      "facing": "right"
+    },
+    "crouch_kick": {
+      "file": "sprites/crouch_kick.png",
+      "x": 641,
+      "y": 252,
+      "w": 152,
+      "h": 108,
+      "anchorX": 51,
+      "anchorY": 108,
+      "facing": "right"
+    },
+    "jump_punch": {
+      "file": "sprites/jump_punch.png",
+      "x": 869,
+      "y": 204,
+      "w": 107,
+      "h": 156,
+      "anchorX": 47,
+      "anchorY": 156,
+      "facing": "right"
+    },
+    "jump_kick": {
+      "file": "sprites/jump_kick.png",
+      "x": 1050,
+      "y": 242,
+      "w": 155,
+      "h": 118,
+      "anchorX": 52,
+      "anchorY": 118,
+      "facing": "right"
+    },
+    "hit": {
+      "file": "sprites/hit.png",
+      "x": 49,
+      "y": 380,
+      "w": 107,
+      "h": 163,
+      "anchorX": 53,
+      "anchorY": 163,
+      "facing": "right"
+    },
+    "ko": {
+      "file": "sprites/ko.png",
+      "x": 211,
+      "y": 495,
+      "w": 193,
+      "h": 48,
+      "anchorX": 96,
+      "anchorY": 48,
+      "facing": "right"
+    },
+    "win": {
+      "file": "sprites/win.png",
+      "x": 471,
+      "y": 372,
+      "w": 82,
+      "h": 171,
+      "anchorX": 41,
+      "anchorY": 171,
+      "facing": "right"
+    },
+    "special": {
+      "file": "sprites/special.png",
+      "x": 654,
+      "y": 386,
+      "w": 127,
+      "h": 157,
+      "anchorX": 45,
+      "anchorY": 157,
+      "facing": "right"
+    },
+    "super": {
+      "file": "sprites/super.png",
+      "x": 854,
+      "y": 387,
+      "w": 137,
+      "h": 156,
+      "anchorX": 57,
+      "anchorY": 156,
+      "facing": "right"
+    },
+    "select_pose": {
+      "file": "sprites/select_pose.png",
+      "x": 1086,
+      "y": 373,
+      "w": 82,
+      "h": 170,
+      "anchorX": 41,
+      "anchorY": 170,
+      "facing": "right"
+    }
+  }
+}

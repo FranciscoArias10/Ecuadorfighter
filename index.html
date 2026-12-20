@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>EcuadorFighter</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Tiny5+Duo&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Lobby interactivo VS Online (2 pasos: elegir rol → crear/unirse) -->
+  <div id="online-overlay" aria-hidden="true">
+    <div class="ol-shell">
+      <div class="ol-header">
+        <span class="ol-star">★</span>
+        <div class="ol-title-wrap">
+          <h1 class="ol-title">VS ONLINE</h1>
+          <div class="ol-sub">SALA PRIVADA POR CÓDIGO · P2P WEBRTC</div>
+        </div>
+        <span class="ol-star">★</span>
+        <div class="ol-tricolor" aria-hidden="true">
+          <span class="tc-y"></span><span class="tc-b"></span><span class="tc-r"></span>
+        </div>
+      </div>
+
+      <!-- Paso 1: Elegir rol -->
+      <div id="ol-step-choose" class="ol-card ol-wide">
+        <div class="ol-step-heading">¿ERES ANFITRIÓN O INVITADO?</div>
+        <div class="ol-role-grid">
+          <button id="btn-role-host" class="ol-role-btn role-host" type="button">
+            <span class="ol-badge p1">JUGADOR 1</span>
+            <span class="ol-role-name">ANFITRIÓN</span>
+            <span class="ol-role-desc">Crea una sala y pásale el código a tu amigo.</span>
+          </button>
+          <button id="btn-role-guest" class="ol-role-btn role-guest" type="button">
+            <span class="ol-badge p2">JUGADOR 2</span>
+            <span class="ol-role-name">INVITADO</span>
+            <span class="ol-role-desc">Escribe el código de 6 letras para entrar.</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Paso 2A: Vista de Anfitrión -->
+      <div id="ol-step-host" class="ol-card ol-wide ol-p1" hidden>
+        <div class="ol-badge p1">P1 · ANFITRIÓN</div>
+        <h2 class="ol-card-title">CREAR SALA PRIVADA</h2>
+        <p class="ol-desc">Pulsa el botón para generar tu código de 6 caracteres y envíaselo a tu rival.</p>
+
+        <button id="btn-create-room" class="ef-btn ef-gold ef-big" type="button">★ GENERAR CÓDIGO</button>
+
+        <div id="room-code-wrap" class="ol-code-wrap" hidden>
+          <div class="ol-code-label">COMPARTE ESTE CÓDIGO CON TU RIVAL</div>
+          <div id="room-code-display" class="ol-code-value">------</div>
+          <button id="btn-copy-code" class="ef-btn ef-green" type="button" style="display:none">COPIAR CÓDIGO</button>
+        </div>
+      </div>
+
+      <!-- Paso 2B: Vista de Invitado -->
+      <div id="ol-step-guest" class="ol-card ol-wide ol-p2" hidden>
+        <div class="ol-badge p2">P2 · INVITADO</div>
+        <h2 class="ol-card-title">UNIRSE CON CÓDIGO</h2>
+        <p class="ol-desc">Escribe el código de 6 letras que te pasó el anfitrión para entrar a pelear.</p>
+
+        <div class="ol-join-stack">
+          <input id="room-code-input" type="text" maxlength="6" placeholder="ABC123" autocomplete="off" spellcheck="false">
+          <button id="btn-join-room" class="ef-btn ef-blue ef-big" type="button">▶ UNIRSE A LA SALA</button>
+        </div>
+      </div>
+
+      <div class="ol-footer">
+        <div id="online-hint" class="ol-status">Elige tu rol para comenzar.</div>
+        <div class="ol-footer-row">
+          <div class="ol-footer-btns">
+            <button id="btn-change-role" class="ef-btn ef-ghost" type="button" style="display:none">◀ CAMBIAR ROL</button>
+            <button id="btn-online-back" class="ef-btn ef-ghost" type="button">◀ MENÚ PRINCIPAL</button>
+          </div>
+          <span class="ol-tip">ESC para volver · Conexión directa P2P</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- WebRTC P2P sin backend (PeerJS) para VS Online por código -->
+  <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <!-- Módulos ordenados (compatible tanto con file:// como con http://) -->
+  <script defer src="js/config.js"></script>
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/data/characters.js"></script>
+  <script defer src="js/data/moves.js"></script>
+  <script defer src="js/data/stages.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/assets.js"></script>
+  <script defer src="js/renderer/stages.js"></script>
+  <script defer src="js/renderer/fighter.js"></script>
+  <script defer src="js/renderer/effects.js"></script>
+  <script defer src="js/renderer/ui.js"></script>
+  <script defer src="js/game/fighter.js"></script>
+  <script defer src="js/game/combat.js"></script>
+  <script defer src="js/game/ai.js"></script>
+  <script defer src="js/game/engine.js"></script>
+  <script defer src="js/net/online.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

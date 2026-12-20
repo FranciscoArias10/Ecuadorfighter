@@ -1,0 +1,132 @@
+/* =========================================================
+   ECUADORFIGHTER — Audio sintetizado, voz y clips MP3
+   ========================================================= */
+"use strict";
+
+let AC = null;
+
+function initAudio() {
+  if (!AC) {
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  }
+  if (AC && AC.state === "suspended") AC.resume();
+}
+
+function tone(f, d, type = "square", v = 0.12, slide = 0) {
+  if (!AC) return;
+  const t = AC.currentTime;
+  const o = AC.createOscillator();
+  const g = AC.createGain();
+  o.type = type;
+  o.frequency.setValueAtTime(f, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + d);
+  g.gain.setValueAtTime(v, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + d);
+  o.connect(g).connect(AC.destination);
+  o.start(t);
+  o.stop(t + d);
+}
+
+function noise(d, v = 0.3, freq = 1200) {
+  if (!AC) return;
+  const n = Math.floor(AC.sampleRate * d);
+  const b = AC.createBuffer(1, n, AC.sampleRate);
+  const c = b.getChannelData(0);
+  for (let i = 0; i < n; i++) c[i] = (Math.random() * 2 - 1) * (1 - i / n);
+  const s = AC.createBufferSource();
+  s.buffer = b;
+  const f = AC.createBiquadFilter();
+  f.type = "lowpass";
+  f.frequency.value = freq;
+  const g = AC.createGain();
+  g.gain.value = v;
+  s.connect(f).connect(g).connect(AC.destination);
+  s.start();
+}
+
+const SFX = {
+  hit()     { noise(0.12, 0.45, 1800); tone(150, 0.1, "square", 0.1, -90); queueNetEv("hit"); },
+  heavy()   { noise(0.22, 0.55, 900);  tone(95, 0.22, "sawtooth", 0.14, -50); queueNetEv("heavy"); },
+  block()   { tone(950, 0.05, "square", 0.07); noise(0.05, 0.15, 4000); queueNetEv("block"); },
+  whoosh()  { noise(0.08, 0.07, 3200); },
+  select()  { tone(660, 0.06, "square", 0.08); },
+  confirm() { tone(523, 0.08, "square", 0.09); setTimeout(() => tone(784, 0.14, "square", 0.09), 70); },
+  special() { tone(260, 0.25, "sawtooth", 0.09, 500); queueNetEv("special"); },
+  super()   { tone(180, 0.7, "sawtooth", 0.13, 900); noise(0.5, 0.2, 600); queueNetEv("super"); },
+  ko()      { tone(420, 1, "sawtooth", 0.15, -370); noise(0.6, 0.4, 500); queueNetEv("ko"); },
+  jump()    { tone(300, 0.08, "triangle", 0.07, 220); },
+  thud()    { noise(0.15, 0.35, 400); queueNetEv("thud"); }
+};
+
+function say(t) {
+  try {
+    const u = new SpeechSynthesisUtterance(t);
+    u.lang = "es-ES";
+    u.rate = 1.05;
+    u.pitch = 0.75;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+const DON_DIABLO_AUDIO = new Audio("assets/correa/don_diablo.mp3");
+DON_DIABLO_AUDIO.volume = 0.85;
+const BUCARAM_BANDIDO_AUDIO = new Audio("assets/bucaram/bandido.mp3");
+BUCARAM_BANDIDO_AUDIO.volume = 0.92;
+const REVISHHH_HUEVAS_1 = new Audio("assets/revishhh/huevas_1.mp3");
+REVISHHH_HUEVAS_1.volume = 0.85;
+const REVISHHH_HUEVAS_2 = new Audio("assets/revishhh/huevas_2.mp3");
+REVISHHH_HUEVAS_2.volume = 0.96;
+let huevasToggle = 0;
+
+function playClip(a) {
+  try {
+    a.currentTime = 0;
+    const p = a.play();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+}
+
+function stopClip(a) {
+  try { a.pause(); a.currentTime = 0; } catch (e) {}
+}
+
+function playDonDiablo() { playClip(DON_DIABLO_AUDIO); queueNetEv("don_diablo"); }
+function playBandido()   { playClip(BUCARAM_BANDIDO_AUDIO); queueNetEv("bandido"); }
+function playHuevas() {
+  const use2 = (huevasToggle++ % 2) === 1;
+  playClip(use2 ? REVISHHH_HUEVAS_2 : REVISHHH_HUEVAS_1);
+  queueNetEv(use2 ? "huevas_2" : "huevas_1");
+}
+function stopAllClips()  {
+  stopClip(DON_DIABLO_AUDIO);
+  stopClip(BUCARAM_BANDIDO_AUDIO);
+  stopClip(REVISHHH_HUEVAS_1);
+  stopClip(REVISHHH_HUEVAS_2);
+  queueNetEv("stop_clips");
+}
+function stopDonDiablo() { stopAllClips(); }
+
+function queueNetEv(ev) {
+  if (typeof NET !== "undefined" && NET.active && NET.isHost) NET.ev.push(ev);
+}
+
+function playNetEv(ev) {
+  if (ev === "don_diablo") playClip(DON_DIABLO_AUDIO);
+  else if (ev === "bandido") playClip(BUCARAM_BANDIDO_AUDIO);
+  else if (ev === "huevas_1") playClip(REVISHHH_HUEVAS_1);
+  else if (ev === "huevas_2") playClip(REVISHHH_HUEVAS_2);
+  else if (ev === "stop_clips") {
+    stopClip(DON_DIABLO_AUDIO);
+    stopClip(BUCARAM_BANDIDO_AUDIO);
+    stopClip(REVISHHH_HUEVAS_1);
+    stopClip(REVISHHH_HUEVAS_2);
+  }
+  else if (ev === "hit") { noise(0.12, 0.45, 1800); tone(150, 0.1, "square", 0.1, -90); }
+  else if (ev === "heavy") { noise(0.22, 0.55, 900); tone(95, 0.22, "sawtooth", 0.14, -50); }
+  else if (ev === "block") { tone(950, 0.05, "square", 0.07); noise(0.05, 0.15, 4000); }
+  else if (ev === "special") { tone(260, 0.25, "sawtooth", 0.09, 500); }
+  else if (ev === "super") { tone(180, 0.7, "sawtooth", 0.13, 900); noise(0.5, 0.2, 600); }
+  else if (ev === "ko") { tone(420, 1, "sawtooth", 0.15, -370); noise(0.6, 0.4, 500); }
+  else if (ev === "thud") { noise(0.15, 0.35, 400); }
+}
