@@ -73,6 +73,8 @@ class Fighter {
     G.freeze = { t: 50, who: this, side: this.side, name: sp.name, num: isSecond ? 2 : 1 };
     if (this.def.id === "correa" && sp.type === "dance") {
       playDonDiablo();
+    } else if (this.def.id === "bucaram" && sp.type === "dance") {
+      playRockCarcel();
     } else if (this.def.id === "revishhh" && sp.type === "handrain") {
       playHuevas();
     } else {

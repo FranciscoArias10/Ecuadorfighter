@@ -21,6 +21,7 @@ const CHARS = [
     extras: ["mustache"], smile: true, speed: 4.6, power: 0.95,
     special: { name: "Bailecito del Loco", type: "proj", kind: "lyric", text: "¡AMANTE BANDIDO!", speed: 6.2 },
     super: { name: "El Loco que Ama", type: "rush" },
+    super2: { name: "Rock de la Cárcel", type: "dance", kind: "notes", text: "♪♫", color: "#ffd23f" },
     quote: "¡Un loco que ama también sabe pegar!"
   },
   {

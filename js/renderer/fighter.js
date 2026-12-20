@@ -50,6 +50,19 @@ function pickSpriteKey(f) {
         if (mt < 82) return Math.floor((mt - 42) / 6) % 2 ? "don_diablo_5" : "don_diablo_4";
         return "don_diablo_6";
       }
+      if (id === "bucaram" && f.move.type === "dance") {
+        const mm = SPRITE_META[id];
+        if (mm && mm.rock_1) {
+          const mt = f.move.t;
+          if (mt < 14) return "rock_1";
+          if (mt < 96) {
+            const seq = ["rock_2", "rock_3", "rock_4", "rock_5"];
+            return seq[Math.floor((mt - 14) / 7) % 4];
+          }
+          return mm.rock_6 ? "rock_6" : "rock_5";
+        }
+        return Math.floor(f.move.t / 7) % 2 ? "special" : "super";
+      }
       if (id === "revishhh" && f.move.type === "handrain") {
         const mm = SPRITE_META[id];
         if (mm && mm.huevas_1) {
@@ -101,6 +114,11 @@ function drawFighter(f, X, Y, sc = 1) {
       rot = d.wheelchair ? (back ? -0.02 : 0.035 * Math.sin(f.t * 0.26)) : (back ? -0.03 : 0.045);
       dy = -Math.abs(Math.sin(f.t * 0.26)) * (d.wheelchair ? 1.5 : 3.5);
     }
+  }
+  if (d.id === "bucaram" && f.state === "attack" && f.move && f.move.type === "dance" && !metaMap.rock_1) {
+    const mt = f.move.t;
+    rot = Math.sin(mt * 0.45) * 0.14;
+    dy = -Math.abs(Math.sin(mt * 0.35)) * 12;
   }
   if (d.id === "revishhh" && f.state === "attack" && f.move && f.move.type === "handrain" && !metaMap.huevas_1) {
     const mt = f.move.t;
