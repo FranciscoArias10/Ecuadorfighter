@@ -50,6 +50,12 @@ function pickSpriteKey(f) {
         if (mt < 82) return Math.floor((mt - 42) / 6) % 2 ? "don_diablo_5" : "don_diablo_4";
         return "don_diablo_6";
       }
+      if (id === "bucaram" && f.move.type === "stampede") {
+        const mm = SPRITE_META[id];
+        if (f.y > 10) return "jump";
+        if (mm && mm.loco_2) return Math.floor(f.move.t / 8) % 2 ? "loco_2" : "win";
+        return "win";
+      }
       if (id === "bucaram" && f.move.type === "dance") {
         const mm = SPRITE_META[id];
         if (f.move.superNum === 2) {

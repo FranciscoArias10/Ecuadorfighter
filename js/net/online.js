@@ -276,7 +276,7 @@ function sendHostSnapshot() {
   const pSer = G.proj.map((p) => ({
     x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, size: p.size,
     kind: p.kind, text: p.text, color: p.color, t: p.t,
-    slamPhase: p.slamPhase, slamT: p.slamT, kd: p.kd
+    slamPhase: p.slamPhase, slamT: p.slamT, kd: p.kd, noHit: p.noHit, waveIdx: p.waveIdx
   }));
   netSend({
     type: "st",

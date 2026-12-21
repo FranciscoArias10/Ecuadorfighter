@@ -171,6 +171,112 @@ function drawProj(p) {
       rrect(-14, -22, 26, 15, 6); ctx.fill(); ctx.stroke();
       txt("★", 0, -14, 10, "#fff", "center", null, '"Segoe UI Symbol",Arial');
       break;
+    case "plane": {
+      const prevS = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      const bPack = ASSETS.chars.bucaram;
+      const pim = bPack && imgOk(bPack.spr.avion) ? bPack.spr.avion : null;
+      if (pim) {
+        ctx.drawImage(pim, -pim.naturalWidth / 2, -pim.naturalHeight / 2);
+      } else {
+        // Bandera / pancarta detrás del avión
+        const wave = Math.sin(p.t * 0.4) * 3;
+        ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-72, 2); ctx.lineTo(-102, 2 + wave); ctx.stroke();
+        ctx.fillStyle = "#ffe45e"; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+        ctx.fillRect(-194, -12 + wave, 92, 26); ctx.strokeRect(-194, -12 + wave, 92, 26);
+        ctx.fillStyle = "#d6262f"; ctx.fillRect(-194, 14 + wave, 92, 5);
+        ctx.save(); ctx.scale(p.dir, 1);
+        txt("¡EL LOCO!", p.dir > 0 ? -148 : 148, 2 + wave, 14, "#14110f", "center", null);
+        ctx.restore();
+        // Cola tricolor
+        ctx.fillStyle = "#ffd23f"; ctx.fillRect(-70, -28, 24, 10);
+        ctx.fillStyle = "#1d4ed8"; ctx.fillRect(-70, -18, 24, 9);
+        ctx.fillStyle = "#d6262f"; ctx.fillRect(-70, -9, 24, 9);
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.strokeRect(-70, -28, 24, 28);
+        // Fuselaje blanco con franja roja de campaña
+        rrect(-64, -14, 128, 30, 14);
+        ctx.fillStyle = "#f4f4f0"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
+        ctx.fillStyle = "#d6262f"; ctx.fillRect(-56, 2, 114, 7);
+        // Ventanas cabina y pasajeros
+        ctx.fillStyle = "#7dd3fc";
+        ctx.fillRect(28, -9, 22, 10);
+        for (let wx = -36; wx <= 10; wx += 14) ctx.fillRect(wx, -8, 9, 8);
+        // Ala
+        ctx.fillStyle = "#d9d9d2";
+        ctx.fillRect(-14, 12, 52, 8); ctx.strokeRect(-14, 12, 52, 8);
+        // Hélice girando en la trompa
+        ctx.fillStyle = "#333";
+        const ph = (p.t % 2 === 0) ? 26 : 12;
+        ctx.fillRect(63, -ph, 5, ph * 2);
+      }
+      ctx.imageSmoothingEnabled = prevS;
+      break;
+    }
+    case "crowd": {
+      const prevS = ctx.imageSmoothingEnabled;
+      ctx.imageSmoothingEnabled = false;
+      const bPack = ASSETS.chars.bucaram;
+      const cIdx = (Math.floor(p.t / 4) % 4) + 1;
+      const cim = bPack && imgOk(bPack.spr[`crowd_${cIdx}`]) ? bPack.spr[`crowd_${cIdx}`] : null;
+      if (cim) {
+        ctx.drawImage(cim, -cim.naturalWidth / 2, -cim.naturalHeight + 48);
+      } else {
+        // Estampida de hinchas pixel-art corriendo con banderas y pancarta
+        const shirts = ["#d6262f", "#ffd23f", "#1d4ed8", "#ffffff", "#d6262f", "#16a34a", "#ffd23f"];
+        const skins  = ["#c9946a", "#a97149", "#e0b38e", "#8d5b3c", "#d4a27c", "#b98258", "#c9946a"];
+        const count = 7;
+        for (let i = 0; i < count; i++) {
+          const ox = -64 + i * 20;
+          const run = Math.abs(Math.sin(p.t * 0.45 + i * 1.1));
+          const oy = 18 - run * 12;
+          const leg = Math.sin(p.t * 0.55 + i * 1.3) * 8;
+          const armUp = (i + Math.floor(p.t / 5)) % 2 === 0;
+          // Piernas
+          ctx.fillStyle = "#222938";
+          ctx.fillRect(ox - 5 + leg * 0.5, oy + 20, 5, 16);
+          ctx.fillRect(ox + 1 - leg * 0.5, oy + 20, 5, 16);
+          // Torso
+          ctx.fillStyle = shirts[(i + (p.waveIdx || 0)) % shirts.length];
+          ctx.strokeStyle = OUT; ctx.lineWidth = 2;
+          ctx.fillRect(ox - 8, oy, 16, 22);
+          ctx.strokeRect(ox - 8, oy, 16, 22);
+          // Brazos alzados saludando
+          ctx.fillStyle = skins[i % skins.length];
+          ctx.fillRect(ox - 11, armUp ? oy - 12 : oy - 2, 4, 14);
+          ctx.fillRect(ox + 7, armUp ? oy - 14 : oy - 4, 4, 14);
+          // Cabeza + gorra/pelo
+          ctx.fillRect(ox - 6, oy - 13, 12, 12);
+          ctx.strokeRect(ox - 6, oy - 13, 12, 12);
+          ctx.fillStyle = i % 3 === 0 ? "#d6262f" : "#1a1412";
+          ctx.fillRect(ox - 6, oy - 16, 12, 5);
+          // Banderitas y pancarta
+          if (i === 1 || i === 5) {
+            ctx.fillStyle = "#6b4423"; ctx.fillRect(ox + 9, oy - 42, 3, 30);
+            ctx.fillStyle = i === 1 ? "#ffd23f" : "#d6262f";
+            ctx.fillRect(ox + 12, oy - 42, 18, 11);
+            ctx.strokeRect(ox + 12, oy - 42, 18, 11);
+          }
+          if (i === 3 && (p.waveIdx || 0) === 1) {
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(ox - 34, oy - 46, 68, 22);
+            ctx.strokeRect(ox - 34, oy - 46, 68, 22);
+            ctx.fillStyle = "#d6262f";
+            ctx.fillRect(ox - 34, oy - 26, 68, 3);
+            ctx.save(); ctx.scale(p.dir, 1);
+            txt("¡ABDALÁ!", p.dir > 0 ? ox : -ox, oy - 35, 11, "#14110f", "center", null);
+            ctx.restore();
+          }
+        }
+        // Polvo levantado por la estampida
+        ctx.fillStyle = "rgba(255,245,220,0.6)";
+        for (let k = 0; k < 4; k++) {
+          circ(-68 + k * 24 + ((p.t * 3 + k * 9) % 14), 46, 7 + (k % 2) * 3, "rgba(255,245,220,0.55)", 0);
+        }
+      }
+      ctx.imageSmoothingEnabled = prevS;
+      break;
+    }
     case "palmhand": {
       const prevS = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;

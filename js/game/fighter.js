@@ -69,10 +69,13 @@ class Fighter {
     this.force("attack");
     this.crouching = false;
     this.vx = 0;
-    this.inv = this.move.st + (this.move.type === "rush" || this.move.type === "dance" ? this.move.ac : (this.move.type === "handrain" ? 18 : 6));
+    this.inv = this.move.st + (this.move.type === "rush" || this.move.type === "dance" ? this.move.ac : (this.move.type === "stampede" ? 72 : (this.move.type === "handrain" ? 18 : 6)));
     G.freeze = { t: 50, who: this, side: this.side, name: sp.name, num: isSecond ? 2 : 1 };
     if (this.def.id === "correa" && sp.type === "dance") {
       playDonDiablo();
+    } else if (this.def.id === "bucaram" && sp.type === "stampede") {
+      playFuerzaPobres();
+      this.callout = { text: "¡LOS POBRES", text2: "LLORAMOS DE ALEGRÍA!", t: 0, max: 130, switchAt: 52, color: "#ffe45e", color2: "#ff4b3b" };
     } else if (this.def.id === "bucaram" && sp.type === "dance") {
       if (isSecond) playRockCarcel();
       else playLocoAhora();
@@ -183,6 +186,24 @@ class Fighter {
     if (m.t === m.st) {
       if (m.type === "proj") spawnSpecialProj(this, m);
       if (m.type === "bigproj") spawnBig(this, m);
+    }
+    if (m.type === "stampede") {
+      // Avión sobrevuela y Abdalá salta desde arriba hacia el suelo
+      if (m.t === 1) {
+        this.y = 330;
+        this.vy = -1.5;
+        spawnCampaignPlane(this);
+        SFX.whoosh();
+      } else if (m.t === 2) {
+        this.vy = Math.min(this.vy, -3);
+      }
+      if (this.y > 0 && this.vy < -16) this.vy = -16;
+      if (m.t === m.st) {
+        spawnCrowdStampede(this, op, m, 0);
+        G.shake = Math.max(G.shake, 7);
+      }
+      if (m.t === m.st + 24) spawnCrowdStampede(this, op, m, 1);
+      if (m.t === m.st + 48) spawnCrowdStampede(this, op, m, 2);
     }
     if (m.type === "rain" && act && (m.t - m.st) % 7 === 0) spawnRain(this, op, m);
     if (m.type === "handrain" && act) {

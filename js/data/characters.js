@@ -20,7 +20,7 @@ const CHARS = [
     outfit: "flashy", top: "#d6262f", acc: "#ffd23f", pants: "#f2f2f2", shoes: "#111111",
     extras: ["mustache"], smile: true, speed: 4.6, power: 0.95,
     special: { name: "Bailecito del Loco", type: "proj", kind: "lyric", text: "¡AMANTE BANDIDO!", speed: 6.2 },
-    super: { name: "El Loco que Ama", type: "dance", kind: "heart", color: "#ff4fa3" },
+    super: { name: "La Fuerza de los Pobres", type: "stampede", kind: "crowd", color: "#d6262f" },
     super2: { name: "Rock de la Cárcel", type: "dance", kind: "notes", text: "♪♫", color: "#ffd23f" },
     quote: "¡Un loco que ama también sabe pegar!"
   },

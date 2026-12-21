@@ -22,6 +22,7 @@ const SPECIALS = {
 const SUPERS = {
   bigproj:  { type: "bigproj",  st: 10, ac: 2,  rc: 30 },
   rain:     { type: "rain",     st: 10, ac: 56, rc: 20 },
+  stampede: { type: "stampede", st: 26, ac: 135, rc: 24 },
   handrain: { type: "handrain", st: 22, ac: 76, rc: 24 },
   rush:     { type: "rush",     st: 10, ac: 36, rc: 24, x0: 0,   x1: 88,  y0: 10, y1: 165, dmg: 34, multi: 6,  hs: 16, bs: 8,  push: 2.5, spd: 12,  lvl: "mid", chip: true },
   dance:    { type: "dance",    st: 18, ac: 78, rc: 24, x0: -25, x1: 150, y0: 0,  y1: 185, dmg: 38, multi: 12, hs: 18, bs: 10, push: 3.2, spd: 4.8, lvl: "mid", chip: true, heavy: true }

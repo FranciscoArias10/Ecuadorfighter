@@ -85,6 +85,49 @@ function spawnRain(o, op, m) {
   p.y = 560; p.vy = -2; p.g = 0.5;
 }
 
+function spawnCampaignPlane(o) {
+  const dir = o.facing || 1;
+  mkProj(o, {
+    kind: "plane",
+    noHit: true,
+    x: dir > 0 ? -150 : W + 150,
+    y: 372,
+    vx: dir * 13.5,
+    vy: 0,
+    size: 1.0,
+    hits: 99,
+    dir,
+    sup: true
+  });
+}
+
+function spawnCrowdStampede(o, op, m, waveIdx = 0) {
+  const dir = o.facing || 1;
+  // La estampida nace detrás del borde por donde salta Abdalá y corre hacia él y el rival
+  const startX = dir > 0 ? -120 - waveIdx * 40 : W + 120 + waveIdx * 40;
+  mkProj(o, {
+    kind: "crowd",
+    x: startX,
+    y: 48,
+    vx: dir * (10.2 + waveIdx * 0.4),
+    vy: 0,
+    size: 1.0,
+    waveIdx,
+    dmg: waveIdx === 2 ? 62 : 42,
+    hs: 20,
+    bs: 10,
+    push: waveIdx === 2 ? 9.5 : 5.5,
+    lvl: "low",
+    hits: 5,
+    multi: 10,
+    heavy: true,
+    kd: waveIdx === 2,
+    chip: true,
+    dir,
+    sup: true
+  });
+}
+
 function spawnPalmHand(o, op, m, offsetX = 0, handIdx = 0, isFinisher = false) {
   const tx = clamp(op.x + offsetX, 110, W - 110);
   const p = mkProj(o, {
@@ -158,21 +201,31 @@ function updateProj() {
     p.x += p.vx;
     if (p.g) p.vy -= p.g;
     p.y += p.vy;
+    if (p.noHit) {
+      if (p.x < -280 || p.x > W + 280 || p.t > 240) p.hits = 0;
+      continue;
+    }
     const d = G.f[p.owner.side ^ 1];
     const hs = 18 * p.size;
-    const hw = p.kind === "lyric" ? 50 * p.size : hs;
-    const hh = p.kind === "lyric" ? 24 * p.size : hs;
+    const hw = p.kind === "lyric" ? 50 * p.size : (p.kind === "crowd" ? 72 * p.size : hs);
+    const hh = p.kind === "lyric" ? 24 * p.size : (p.kind === "crowd" ? 56 * p.size : hs);
     const box = { x0: p.x - hw, x1: p.x + hw, y0: p.y - hh, y1: p.y + hh };
     if ((p.multi ? p.t - p.lastHit >= p.multi : true) && overlap(box, d.hurt())) {
       const dir = p.vx ? Math.sign(p.vx) : p.dir;
-      if (applyHit(p.owner, d, p, dir, p.x, GY - p.y)) { p.hits--; p.lastHit = p.t; }
+      if (applyHit(p.owner, d, p, dir, p.x, GY - p.y)) {
+        p.hits--; p.lastHit = p.t;
+        if (p.kind === "crowd") {
+          dust(d.x);
+          G.shake = Math.max(G.shake, p.kd ? 9 : 4);
+        }
+      }
     }
     if (p.g && p.y < 10 * p.size) { p.hits = 0; sparks(p.x, GY - 8, "#ffffff", 6); }
-    if (p.x < -100 || p.x > W + 100 || p.t > 400) p.hits = 0;
+    if (p.x < -220 || p.x > W + 220 || p.t > 400) p.hits = 0;
   }
   for (const a of G.proj) {
     for (const b of G.proj) {
-      if (a.kind === "palmhand" || b.kind === "palmhand") continue;
+      if (a.kind === "palmhand" || b.kind === "palmhand" || a.kind === "plane" || b.kind === "plane" || a.kind === "crowd" || b.kind === "crowd") continue;
       if (a !== b && a.owner !== b.owner && a.hits > 0 && b.hits > 0 && Math.abs(a.x - b.x) < 13 * (a.size + b.size) && Math.abs(a.y - b.y) < 15 * (a.size + b.size)) {
         a.hits--; b.hits--;
         sparks((a.x + b.x) / 2, GY - (a.y + b.y) / 2, "#ffffff", 10);
