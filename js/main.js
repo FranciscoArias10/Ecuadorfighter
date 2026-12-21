@@ -122,6 +122,7 @@ function step() {
     case "result":   updResult(); break;
   }
   for (const k in pressed) delete pressed[k];
+  if (typeof syncBGM === "function") syncBGM(scene);
   if (typeof updateTouchUI === "function") updateTouchUI();
 }
 

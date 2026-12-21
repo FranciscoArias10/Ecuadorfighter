@@ -5,10 +5,46 @@
 
 let AC = null;
 let AUDIO_MUTED = false;
+let currentBGM = null;
+let bgmUnlocked = false;
+
+const BGM_TITLE = new Audio("assets/music/title_pasillo.mp3");
+BGM_TITLE.loop = true;
+BGM_TITLE.volume = 0.42;
+const BGM_SELECT = new Audio("assets/music/select_sanjuanito.mp3");
+BGM_SELECT.loop = true;
+BGM_SELECT.volume = 0.46;
+
+function syncBGM(sc) {
+  let target = null;
+  if (!AUDIO_MUTED && bgmUnlocked) {
+    if (sc === "title" || sc === "online" || sc === "controls") target = BGM_TITLE;
+    else if (sc === "select" || sc === "stage") target = BGM_SELECT;
+  }
+  if (target === currentBGM) return;
+  if (currentBGM) {
+    try { currentBGM.pause(); } catch (e) {}
+  }
+  currentBGM = target;
+  if (target) {
+    try {
+      const p = target.play();
+      if (p && p.catch) p.catch(() => { currentBGM = null; });
+    } catch (e) {
+      currentBGM = null;
+    }
+  }
+}
 
 function toggleMute() {
   AUDIO_MUTED = !AUDIO_MUTED;
-  if (AUDIO_MUTED) stopAllClips();
+  if (AUDIO_MUTED) {
+    stopAllClips();
+    if (currentBGM) { try { currentBGM.pause(); } catch (e) {} currentBGM = null; }
+  } else if (typeof scene !== "undefined") {
+    bgmUnlocked = true;
+    syncBGM(scene);
+  }
   return AUDIO_MUTED;
 }
 
@@ -17,6 +53,8 @@ function initAudio() {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   }
   if (AC && AC.state === "suspended") AC.resume();
+  bgmUnlocked = true;
+  if (typeof scene !== "undefined") syncBGM(scene);
 }
 
 function tone(f, d, type = "square", v = 0.12, slide = 0) {
