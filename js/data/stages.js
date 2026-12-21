@@ -5,7 +5,7 @@
 
 const STAGE_FILES = {
   carondelet: "assets/stages/carondelet_clean.png",
-  las_penas: "assets/stages/las_penas.png",
+  las_penas: "assets/stages/las_penas_clean.png",
   centro_historico: "assets/stages/centro_historico.png",
   mitad_del_mundo: "assets/stages/mitad_del_mundo_clean.png"
 };

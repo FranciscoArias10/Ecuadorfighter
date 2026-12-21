@@ -3,7 +3,7 @@
    ========================================================= */
 "use strict";
 
-const ASSETS = { stages: {}, chars: {} };
+const ASSETS = { stages: {}, chars: {}, props: { ship: [], gull: [] } };
 const FLAG_IMGS = {};
 
 const SPRITE_META = {
@@ -109,6 +109,10 @@ function imgOk(im) {
 
 function initAssets() {
   for (const k in STAGE_FILES) ASSETS.stages[k] = loadImg(STAGE_FILES[k]);
+  for (let i = 1; i <= 4; i++) {
+    ASSETS.props.ship.push(loadImg(`assets/stages/props/ship_${i}.png`));
+    ASSETS.props.gull.push(loadImg(`assets/stages/props/seagull_${i}.png`));
+  }
   for (const sk in STAGE_FLAGS) {
     FLAG_IMGS[sk] = STAGE_FLAGS[sk].map((f) => Object.assign({ im: loadImg(f.file) }, f));
   }
