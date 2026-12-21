@@ -270,7 +270,7 @@ function sendHostSnapshot() {
     x: Math.round(f.x), y: Math.round(f.y), vx: +f.vx.toFixed(1),
     facing: f.facing, hp: f.hp, dispHp: Math.round(f.dispHp), meter: Math.round(f.meter),
     state: f.state, stateT: f.stateT, t: f.t, flash: f.flash,
-    move: f.move ? { key: f.move.key, type: f.move.type, t: f.move.t, st: f.move.st, ac: f.move.ac } : null,
+    move: f.move ? { key: f.move.key, type: f.move.type, t: f.move.t, st: f.move.st, ac: f.move.ac, superNum: f.move.superNum } : null,
     callout: f.callout ? { text: f.callout.text, text2: f.callout.text2, t: f.callout.t, switchAt: f.callout.switchAt, color: f.callout.color, color2: f.callout.color2 } : null
   }));
   const pSer = G.proj.map((p) => ({

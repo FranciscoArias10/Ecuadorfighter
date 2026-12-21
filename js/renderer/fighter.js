@@ -52,16 +52,30 @@ function pickSpriteKey(f) {
       }
       if (id === "bucaram" && f.move.type === "dance") {
         const mm = SPRITE_META[id];
-        if (mm && mm.rock_1) {
+        if (f.move.superNum === 2) {
+          if (mm && mm.rock_1) {
+            const mt = f.move.t;
+            if (mt < 14) return "rock_1";
+            if (mt < 96) {
+              const seq = ["rock_2", "rock_3", "rock_4", "rock_5"];
+              return seq[Math.floor((mt - 14) / 7) % 4];
+            }
+            return mm.rock_6 ? "rock_6" : "rock_5";
+          }
+          return Math.floor(f.move.t / 7) % 2 ? "special" : "super";
+        }
+        // Super 1 ("El Loco que Ama") — usa loco_1..6 si existe; si no, baile animado con poses actuales
+        if (mm && mm.loco_1) {
           const mt = f.move.t;
-          if (mt < 14) return "rock_1";
+          if (mt < 14) return "loco_1";
           if (mt < 96) {
-            const seq = ["rock_2", "rock_3", "rock_4", "rock_5"];
+            const seq = ["loco_2", "loco_3", "loco_4", "loco_5"];
             return seq[Math.floor((mt - 14) / 7) % 4];
           }
-          return mm.rock_6 ? "rock_6" : "rock_5";
+          return mm.loco_6 ? "loco_6" : "loco_5";
         }
-        return Math.floor(f.move.t / 7) % 2 ? "special" : "super";
+        const fallbackSeq = ["special", "win", "super", "win"];
+        return fallbackSeq[Math.floor(f.move.t / 8) % 4];
       }
       if (id === "revishhh" && f.move.type === "handrain") {
         const mm = SPRITE_META[id];
@@ -115,10 +129,13 @@ function drawFighter(f, X, Y, sc = 1) {
       dy = -Math.abs(Math.sin(f.t * 0.26)) * (d.wheelchair ? 1.5 : 3.5);
     }
   }
-  if (d.id === "bucaram" && f.state === "attack" && f.move && f.move.type === "dance" && !metaMap.rock_1) {
-    const mt = f.move.t;
-    rot = Math.sin(mt * 0.45) * 0.14;
-    dy = -Math.abs(Math.sin(mt * 0.35)) * 12;
+  if (d.id === "bucaram" && f.state === "attack" && f.move && f.move.type === "dance") {
+    const hasCustom = f.move.superNum === 2 ? metaMap.rock_1 : metaMap.loco_1;
+    if (!hasCustom) {
+      const mt = f.move.t;
+      rot = Math.sin(mt * 0.42) * 0.14;
+      dy = -Math.abs(Math.sin(mt * 0.34)) * 14;
+    }
   }
   if (d.id === "revishhh" && f.state === "attack" && f.move && f.move.type === "handrain" && !metaMap.huevas_1) {
     const mt = f.move.t;

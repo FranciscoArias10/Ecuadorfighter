@@ -73,7 +73,7 @@ class Fighter {
     G.freeze = { t: 50, who: this, side: this.side, name: sp.name, num: isSecond ? 2 : 1 };
     if (this.def.id === "correa" && sp.type === "dance") {
       playDonDiablo();
-    } else if (this.def.id === "bucaram" && sp.type === "dance") {
+    } else if (this.def.id === "bucaram" && isSecond && sp.type === "dance") {
       playRockCarcel();
     } else if (this.def.id === "revishhh" && sp.type === "handrain") {
       playHuevas();
@@ -196,7 +196,11 @@ class Fighter {
       }
     }
     if (m.type === "dance" && act && (m.t - m.st) % 14 === 0) {
-      mkProj(this, { kind: "notes", text: "♪♫", color: "#ffd23f", vx: this.facing * 8.5, y: 105 + rand(-28, 36), dmg: 18, hs: 12, bs: 6, push: 2, size: 1.15, sup: true });
+      if (m.kind === "heart") {
+        mkProj(this, { kind: "heart", color: m.color || "#ff4fa3", vx: this.facing * 8.2, y: 108 + rand(-30, 38), dmg: 18, hs: 12, bs: 6, push: 2, size: 1.05, sup: true });
+      } else {
+        mkProj(this, { kind: "notes", text: "♪♫", color: "#ffd23f", vx: this.facing * 8.5, y: 105 + rand(-28, 36), dmg: 18, hs: 12, bs: 6, push: 2, size: 1.15, sup: true });
+      }
       sparks(this.x + this.facing * rand(15, 65), GY - rand(70, 155), `hsl(${(m.t * 23) % 360},95%,65%)`, 7);
     }
     if (act && m.x1 !== undefined && (m.multi ? m.t - m.lastHit >= m.multi : !m.hit)) {
