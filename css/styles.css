@@ -9,6 +9,12 @@ html, body {
   height: 100%;
   background: #05060f;
   overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
   font-family: "Tiny5 Duo", "Tiny5", Impact, "Arial Black", "Segoe UI Symbol", sans-serif;
   color: #fff;
 }
@@ -20,6 +26,7 @@ html, body {
   transform: translate(-50%, -50%);
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+  touch-action: none;
 }
 
 /* ---------- Lobby VS Online (2 pasos: elegir rol → sala grande) ---------- */
@@ -29,7 +36,8 @@ html, body {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 20px;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  overflow-y: auto;
   pointer-events: none;
   z-index: 20;
   font-family: "Tiny5 Duo", "Tiny5", Impact, "Segoe UI Symbol", sans-serif;
@@ -296,6 +304,9 @@ html, body {
   border: 4px solid #3fa9ff;
   box-shadow: 0 0 0 3px #14110f, inset 0 4px 12px rgba(0, 0, 0, 0.72);
   outline: none;
+  -webkit-user-select: text;
+  user-select: text;
+  touch-action: auto;
 }
 
 #room-code-input::placeholder {
@@ -409,5 +420,228 @@ html, body {
 @media (max-width: 680px) {
   .ol-role-grid { grid-template-columns: 1fr; }
   .ol-footer-row { justify-content: center; }
-  .ol-card { padding: 22px 18px; }
+  .ol-card { padding: 20px 16px; }
+}
+
+/* ---------- Ajustes compactos para teléfonos en horizontal ---------- */
+@media (max-height: 480px) {
+  .ol-shell { gap: 8px; transform: scale(0.92); transform-origin: center; }
+  .ol-header { padding: 8px 18px 14px; }
+  .ol-title { font-size: 30px; }
+  .ol-sub { font-size: 12px; margin-top: 2px; }
+  .ol-card { padding: 14px 18px; gap: 10px; }
+  .ol-role-btn { padding: 14px 12px; gap: 6px; }
+  .ol-footer { padding: 8px 14px; gap: 6px; }
+  .ef-btn.ef-big { min-width: 210px; padding: 10px 18px; font-size: 20px; }
+  #room-code-input { padding: 8px 10px; font-size: 28px; }
+}
+
+/* ---------- Controles táctiles arcade (solo dispositivos táctiles) ---------- */
+#touch-controls {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 15;
+  touch-action: none;
+}
+
+body.is-touch #touch-controls {
+  display: block;
+}
+
+#touch-top {
+  position: fixed;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+  z-index: 17;
+}
+
+.t-pill {
+  min-width: 44px;
+  height: 36px;
+  padding: 0 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Tiny5 Duo", "Tiny5", Impact, "Segoe UI Symbol", sans-serif;
+  font-size: 14px;
+  color: #fff;
+  background: rgba(8, 12, 34, 0.72);
+  border: 2px solid rgba(255, 210, 63, 0.75);
+  border-radius: 8px;
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  touch-action: none;
+}
+
+.t-pill.t-pause { font-size: 15px; border-color: #6ef2ff; }
+.t-pill.active  { transform: translateY(2px); background: rgba(255, 210, 63, 0.45); }
+
+/* Cruceta / joystick 8 direcciones */
+#touch-dpad {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: clamp(118px, 22vw, 152px);
+  height: clamp(118px, 22vw, 152px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(20, 30, 74, 0.62) 0%, rgba(6, 10, 28, 0.52) 100%);
+  border: 3px solid rgba(255, 210, 63, 0.55);
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.55), 0 4px 14px rgba(0, 0, 0, 0.45);
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.td-knob {
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffe675 0%, #f59e0b 65%, #9a4b00 100%);
+  border: 3px solid #14110f;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  transition: transform 0.04s linear;
+}
+
+.td-arrow {
+  position: absolute;
+  font-family: "Segoe UI Symbol", Arial, sans-serif;
+  font-size: 16px;
+  color: rgba(255, 255, 255, 0.45);
+  pointer-events: none;
+  transition: color 0.06s, transform 0.06s;
+}
+.td-up    { top: 7px; left: 50%; transform: translateX(-50%); }
+.td-down  { bottom: 7px; left: 50%; transform: translateX(-50%); }
+.td-left  { left: 9px; top: 50%; transform: translateY(-50%); }
+.td-right { right: 9px; top: 50%; transform: translateY(-50%); }
+
+#touch-dpad[data-up="1"] .td-up,
+#touch-dpad[data-down="1"] .td-down,
+#touch-dpad[data-left="1"] .td-left,
+#touch-dpad[data-right="1"] .td-right {
+  color: #ffe45e;
+  text-shadow: 0 0 8px #ffd23f;
+}
+
+/* Botones de pelea (diamante arcade 2x2) */
+#touch-actions {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: max(16px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: repeat(2, clamp(60px, 11vw, 76px));
+  grid-template-rows: repeat(2, clamp(60px, 11vw, 76px));
+  gap: 10px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.t-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid #14110f;
+  font-family: "Tiny5 Duo", "Tiny5", Impact, sans-serif;
+  font-size: clamp(11px, 2vw, 13px);
+  color: #fff;
+  text-shadow: 0 2px 0 #14110f;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  opacity: 0.84;
+  touch-action: none;
+  transition: transform 0.05s ease, filter 0.05s ease;
+}
+
+.t-btn small { font-size: 10px; color: #14110f; text-shadow: none; line-height: 1; }
+.t-btn.active { transform: translateY(3px) scale(0.95); filter: brightness(1.3); opacity: 1; }
+
+.t-punch { background: radial-gradient(circle at 35% 30%, #60a5fa, #1d4ed8); }
+.t-kick  { background: radial-gradient(circle at 35% 30%, #f87171, #b91c1c); }
+.t-spec  { background: radial-gradient(circle at 35% 30%, #4ade80, #15803d); }
+.t-super { background: radial-gradient(circle at 35% 30%, #fff08a, #f59e0b); color: #14110f; text-shadow: none; }
+
+/* Botones OK / ATRÁS para menús, selección y pausa */
+#touch-menu-btns {
+  position: fixed;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  display: flex;
+  gap: 12px;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.t-mbtn {
+  min-width: 78px;
+  height: 54px;
+  padding: 0 14px;
+  font-family: "Tiny5 Duo", "Tiny5", Impact, sans-serif;
+  font-size: 17px;
+  border-radius: 10px;
+  border: 3px solid #14110f;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.72), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  opacity: 0.9;
+  touch-action: none;
+}
+.t-mbtn.t-ok   { background: linear-gradient(180deg, #fff18f, #f59e0b); color: #14110f; }
+.t-mbtn.t-back { background: linear-gradient(180deg, #33457d, #151e40); color: #fff; }
+.t-mbtn.active { transform: translateY(3px); filter: brightness(1.2); }
+
+/* Aviso girar teléfono en vertical */
+#rotate-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(5, 6, 18, 0.94);
+  text-align: center;
+}
+
+@media (orientation: portrait) and (max-width: 760px) {
+  body.is-touch:not(.rotate-dismissed) #rotate-hint {
+    display: flex;
+  }
+}
+
+.rh-box {
+  max-width: 340px;
+  padding: 26px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  background: linear-gradient(180deg, #102057, #060a22);
+  border: 4px solid #ffd23f;
+  box-shadow: 0 0 0 3px #14110f;
+}
+
+.rh-icon {
+  font-family: "Segoe UI Symbol", Arial, sans-serif;
+  font-size: 54px;
+  color: #ffe45e;
+  animation: ol-twinkle 1.4s ease-in-out infinite alternate;
+}
+
+.rh-title {
+  font-size: 26px;
+  color: #ffe45e;
+  letter-spacing: 1px;
+}
+
+.rh-desc {
+  margin: 0;
+  font-size: 16px;
+  color: #cfe0ff;
 }

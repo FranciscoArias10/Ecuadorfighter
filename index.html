@@ -3,7 +3,10 @@
 <head>
   <meta charset="utf-8">
   <title>EcuadorFighter</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#05060f">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tiny5&family=Tiny5+Duo&display=swap" rel="stylesheet">
@@ -87,6 +90,46 @@
     </div>
   </div>
 
+  <!-- Controles táctiles automáticos para teléfonos y tablets -->
+  <div id="touch-controls" aria-hidden="true">
+    <div id="touch-top" style="display:none">
+      <button id="tbtn-reset" class="t-pill" data-key="KeyR" type="button" style="display:none">↺ R</button>
+      <button id="tbtn-dummy" class="t-pill" type="button" style="display:none">DUM</button>
+      <button id="tbtn-mute" class="t-pill" type="button">🔊</button>
+      <button id="tbtn-pause" class="t-pill t-pause" data-key="Escape" type="button">❚❚</button>
+    </div>
+
+    <div id="touch-dpad" style="display:none" data-up="0" data-down="0" data-left="0" data-right="0">
+      <span class="td-arrow td-up">▲</span>
+      <span class="td-arrow td-down">▼</span>
+      <span class="td-arrow td-left">◀</span>
+      <span class="td-arrow td-right">▶</span>
+      <div class="td-knob"></div>
+    </div>
+
+    <div id="touch-actions" style="display:none">
+      <button class="t-btn t-super" data-key="KeyT" type="button"><span>SÚPER</span><small>×2</small></button>
+      <button class="t-btn t-spec" data-key="KeyH" type="button"><span>ESP</span></button>
+      <button class="t-btn t-punch" data-key="KeyF" type="button"><span>PUÑO</span></button>
+      <button class="t-btn t-kick" data-key="KeyG" type="button"><span>PATADA</span></button>
+    </div>
+
+    <div id="touch-menu-btns" style="display:none">
+      <button class="t-mbtn t-back" data-key="Escape" type="button">ATRÁS</button>
+      <button class="t-mbtn t-ok" data-key="Space" type="button">OK</button>
+    </div>
+  </div>
+
+  <!-- Aviso de girar pantalla en vertical (solo móvil/táctil) -->
+  <div id="rotate-hint" aria-hidden="true">
+    <div class="rh-box">
+      <div class="rh-icon">↻</div>
+      <div class="rh-title">GIRA TU TELÉFONO</div>
+      <p class="rh-desc">EcuadorFighter se juega mejor en horizontal.</p>
+      <button id="btn-rotate-dismiss" class="ef-btn ef-gold" type="button">JUGAR IGUAL</button>
+    </div>
+  </div>
+
   <!-- WebRTC P2P sin backend (PeerJS) para VS Online por código -->
   <script defer src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 
@@ -107,6 +150,7 @@
   <script defer src="js/game/ai.js"></script>
   <script defer src="js/game/engine.js"></script>
   <script defer src="js/net/online.js"></script>
+  <script defer src="js/input/touch.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

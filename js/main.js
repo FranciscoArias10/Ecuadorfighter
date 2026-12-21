@@ -8,7 +8,9 @@ const ctx = cv.getContext("2d");
 let K = 1;
 
 function resize() {
-  const s = Math.min(innerWidth / W, innerHeight / H);
+  const vw = (window.visualViewport && window.visualViewport.width) || innerWidth;
+  const vh = (window.visualViewport && window.visualViewport.height) || innerHeight;
+  const s = Math.min(vw / W, vh / H);
   const d = window.devicePixelRatio || 1;
   cv.style.width = W * s + "px";
   cv.style.height = H * s + "px";
@@ -24,8 +26,12 @@ const tap = (l) => l.some((c) => pressed[c]);
 
 function pad(i) {
   const m = MAP[i];
+  const td = i === 0 && typeof TOUCH_DIR !== "undefined" ? TOUCH_DIR : EMPTY;
   return {
-    left: held(m.left), right: held(m.right), up: held(m.up), down: held(m.down),
+    left: held(m.left) || !!td.left,
+    right: held(m.right) || !!td.right,
+    up: held(m.up) || !!td.up,
+    down: held(m.down) || !!td.down,
     p: tap(m.p), k: tap(m.k), s: tap(m.s), x: tap(m.x)
   };
 }
@@ -43,6 +49,7 @@ function navAll() {
 }
 
 addEventListener("resize", resize);
+if (window.visualViewport) window.visualViewport.addEventListener("resize", resize);
 addEventListener("keydown", (e) => {
   if (scene === "online" && document.activeElement && document.activeElement.id === "room-code-input") return;
   if (!keys[e.code]) pressed[e.code] = true;
@@ -115,6 +122,7 @@ function step() {
     case "result":   updResult(); break;
   }
   for (const k in pressed) delete pressed[k];
+  if (typeof updateTouchUI === "function") updateTouchUI();
 }
 
 function render() {
@@ -170,6 +178,7 @@ initAssets();
 prevs = [dummy(CHARS[0], 1), dummy(CHARS[4], -1)];
 lineup = CHARS.map((c, i) => dummy(c, i < 4 ? 1 : -1));
 bindOnlineUI();
+if (typeof bindTouchControls === "function") bindTouchControls();
 updateOnlineOverlay();
 checkUrlRoomInvite();
 requestAnimationFrame(frame);
