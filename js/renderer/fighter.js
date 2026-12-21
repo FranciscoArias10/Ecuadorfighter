@@ -90,6 +90,19 @@ function pickSpriteKey(f) {
         }
         return "super";
       }
+      if (id === "noboa" && f.move.type === "rain") {
+        const mm = SPRITE_META[id];
+        if (mm && mm.rain_1) {
+          const mt = f.move.t;
+          if (mt < 10) return "rain_1";
+          if (mt < 18) return "rain_2";
+          if (mt < 30) return "rain_3";
+          if (mt < 56) return "rain_4";
+          if (mt < 76) return "rain_5";
+          return "rain_6";
+        }
+        return "super";
+      }
       if (id === "lenin") {
         const mt = f.move.t, st = f.move.st, ac = f.move.ac;
         if (mt < st) return "super_1";

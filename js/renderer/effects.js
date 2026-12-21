@@ -89,12 +89,21 @@ function drawProj(p) {
   const s = p.size;
   ctx.scale(p.dir * s, s);
   switch (p.kind) {
-    case "banana":
+    case "banana": {
       ctx.rotate(p.t * 0.35);
-      ctx.beginPath(); ctx.arc(0, -6, 18, 0.35, Math.PI - 0.35); ctx.arc(0, -16, 17, Math.PI - 0.55, 0.55, true); ctx.closePath();
-      ctx.fillStyle = "#ffe135"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
-      circ(-16, 0, 2.5, "#5a3b10", 0); circ(16, 0, 2.5, "#5a3b10", 0);
+      const bSpr = ASSETS.chars.noboa && ASSETS.chars.noboa.spr && ASSETS.chars.noboa.spr.banana;
+      if (imgOk(bSpr)) {
+        const prevS = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(bSpr, -bSpr.naturalWidth / 2, -bSpr.naturalHeight / 2);
+        ctx.imageSmoothingEnabled = prevS;
+      } else {
+        ctx.beginPath(); ctx.arc(0, -6, 18, 0.35, Math.PI - 0.35); ctx.arc(0, -16, 17, Math.PI - 0.55, 0.55, true); ctx.closePath();
+        ctx.fillStyle = "#ffe135"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
+        circ(-16, 0, 2.5, "#5a3b10", 0); circ(16, 0, 2.5, "#5a3b10", 0);
+      }
       break;
+    }
     case "notes":
       ctx.scale(p.dir, 1);
       txt(p.text || "♪", 0, Math.sin(p.t * 0.3) * 8, 34, `hsl(${(p.t * 12) % 360},90%,60%)`, "center", "#000", "Arial");

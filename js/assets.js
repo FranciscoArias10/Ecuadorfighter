@@ -36,7 +36,9 @@ const SPRITE_META = {
     jump_punch: [57, 156], jump_kick: [61, 133], hit: [56, 159], ko: [91, 53], win: [54, 169],
     special: [52, 169], super: [70, 148], select_pose: [56, 167],
     rock_1: [43, 183], rock_2: [52, 165], rock_3: [60, 142],
-    rock_4: [88, 151], rock_5: [57, 176], rock_6: [53, 179]
+    rock_4: [88, 151], rock_5: [57, 176], rock_6: [53, 179],
+    loco_1: [55, 176], loco_2: [73, 197], loco_3: [79, 168],
+    loco_4: [47, 172], loco_5: [92, 155], loco_6: [53, 196]
   },
   lenin: {
     idle: [62, 152], walk_1: [62, 143], walk_2: [62, 152],
@@ -55,7 +57,10 @@ const SPRITE_META = {
     crouch: [50, 143], jump: [45, 169], block: [48, 168],
     punch: [46, 171], kick: [53, 171], crouch_punch: [43, 127], crouch_kick: [56, 109],
     jump_punch: [56, 163], jump_kick: [60, 126], hit: [55, 166], ko: [96, 57], win: [41, 177],
-    special: [45, 162], super: [58, 179], select_pose: [36, 178]
+    special: [45, 162], super: [58, 179], select_pose: [36, 178],
+    rain_1: [48, 171], rain_2: [75, 154], rain_3: [47, 202],
+    rain_4: [42, 198], rain_5: [36, 178], rain_6: [48, 172],
+    banana: [21, 23]
   },
   luisa: {
     idle: [44, 168], walk_1: [42, 168], walk_2: [39, 169],
