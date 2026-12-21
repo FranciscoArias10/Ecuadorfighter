@@ -101,49 +101,52 @@ function drawSinkingShip(t) {
   const ships = ASSETS.props && ASSETS.props.ship;
   if (!ships || ships.length < 4) return;
 
-  // Ciclo total: 14 segundos (~840 frames @ 60fps)
-  const cycle = t % 840;
+  // Ciclo total: 16.5 segundos (~990 frames @ 60fps)
+  const cycle = t % 990;
   let fi = 0, sinkY = 0, bob = Math.sin(t * 0.06) * 1.5, alpha = 1, bubbles = false, splash = false;
-  let driftX = 216;
+  let driftX = -124;
 
-  if (cycle < 300) {
-    // 0–5s: Navega tranquilo por el río Guayas
+  if (cycle < 380) {
+    // 0–6.3s: Entra navegando desde completamente fuera de la pantalla (izquierda)
+    const k = cycle / 380;
+    const ease = 1 - Math.pow(1 - k, 2.2) * 0.35 - (1 - k) * 0.65;
+    driftX = -124 + ease * 342; // -124 → 218
     fi = 0;
-    driftX = 214 + Math.sin(cycle * 0.012) * 8;
-  } else if (cycle < 410) {
-    // 5–6.8s: Empieza a inclinarse hacia la proa
+  } else if (cycle < 460) {
+    // 6.3–7.7s: Llega y frena suavemente frente al cerro Santa Ana
+    const k = (cycle - 380) / 80;
+    driftX = 218 + k * 4;
+    fi = 0;
+  } else if (cycle < 570) {
+    // 7.7–9.5s: Empieza a inclinarse hacia la proa
     fi = 1;
     bob = Math.sin(t * 0.14) * 2.0;
     driftX = 222;
-    sinkY = ((cycle - 300) / 110) * 5;
+    sinkY = ((cycle - 460) / 110) * 5;
     splash = true;
-  } else if (cycle < 520) {
-    // 6.8–8.7s: Medio hundido, agua entrando por cubierta
+  } else if (cycle < 680) {
+    // 9.5–11.3s: Medio hundido, agua entrando por cubierta
     fi = 2;
     bob = Math.sin(t * 0.2) * 1.5;
     driftX = 223;
-    sinkY = 5 + ((cycle - 410) / 110) * 8;
+    sinkY = 5 + ((cycle - 570) / 110) * 8;
     splash = true; bubbles = true;
-  } else if (cycle < 630) {
-    // 8.7–10.5s: Sólo asoman la popa y los mástiles
+  } else if (cycle < 790) {
+    // 11.3–13.2s: Sólo asoman la popa y los mástiles
     fi = 3;
     bob = 0;
     driftX = 224;
-    const k = (cycle - 520) / 110;
+    const k = (cycle - 680) / 110;
     sinkY = 13 + k * 28;
     alpha = Math.max(0, 1 - Math.max(0, (k - 0.55) / 0.45));
     bubbles = true; splash = true;
-  } else if (cycle < 730) {
-    // 10.5–12.2s: Burbujas en la superficie donde se hundió
+  } else if (cycle < 900) {
+    // 13.2–15.0s: Burbujas en la superficie donde se hundió
     fi = -1;
     bubbles = true;
   } else {
-    // 12.2–14s: Reaparece suavemente el velero desde el horizonte izquierdo
-    fi = 0;
-    const k = (cycle - 730) / 110;
-    alpha = k;
-    driftX = 194 + k * 20;
-    sinkY = (1 - k) * 6;
+    // 15.0–16.5s: Breve pausa antes de que llegue otro barco desde afuera
+    fi = -1;
   }
 
   const waterY = 324;
@@ -154,7 +157,7 @@ function drawSinkingShip(t) {
     if (alpha > 0.2 && fi <= 1) {
       ctx.save();
       ctx.beginPath();
-      ctx.rect(160, waterY - 2, 200, 32);
+      ctx.rect(0, waterY - 2, 380, 32);
       ctx.clip();
       ctx.globalAlpha = 0.24 * alpha;
       ctx.translate(driftX, waterY * 2 - 4);
@@ -162,10 +165,10 @@ function drawSinkingShip(t) {
       ctx.drawImage(im, 0, baseY - waterY);
       ctx.restore();
     }
-    // Recorte limpio a la línea del agua al hundirse
+    // Recorte limpio a la línea del agua y borde izquierdo (entra desde x = -124)
     ctx.save();
     ctx.beginPath();
-    ctx.rect(140, 210, 240, waterY - 210 + 6);
+    ctx.rect(0, 210, 380, waterY - 210 + 6);
     ctx.clip();
     ctx.globalAlpha = alpha;
     const prev = ctx.imageSmoothingEnabled;
@@ -173,6 +176,11 @@ function drawSinkingShip(t) {
     ctx.drawImage(im, Math.round(driftX), Math.round(baseY));
     ctx.imageSmoothingEnabled = prev;
     ctx.restore();
+    // Re-dibuja el poste del farol izquierdo encima del barco y su reflejo para profundidad real
+    const bgIm = ASSETS.stages.las_penas;
+    if (imgOk(bgIm)) {
+      ctx.drawImage(bgIm, 68, 246, 10, 114, 68, 246, 10, 114);
+    }
   }
 
   // Salpicaduras y burbujas pixel-art sobre el río Guayas
