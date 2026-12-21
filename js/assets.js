@@ -35,8 +35,8 @@ const SPRITE_META = {
     punch: [50, 171], kick: [53, 174], crouch_punch: [48, 129], crouch_kick: [60, 105],
     jump_punch: [57, 156], jump_kick: [61, 133], hit: [56, 159], ko: [91, 53], win: [54, 169],
     special: [52, 169], super: [70, 148], select_pose: [56, 167],
-    rock_1: [40, 172], rock_2: [70, 161], rock_3: [44, 171],
-    rock_4: [41, 172], rock_5: [55, 181], rock_6: [70, 158]
+    rock_1: [43, 183], rock_2: [52, 165], rock_3: [60, 142],
+    rock_4: [88, 151], rock_5: [57, 176], rock_6: [53, 179]
   },
   lenin: {
     idle: [62, 152], walk_1: [62, 143], walk_2: [62, 152],
