@@ -103,18 +103,6 @@ const SFX = {
   thud()    { noise(0.15, 0.35, 400); queueNetEv("thud"); }
 };
 
-function say(t) {
-  if (AUDIO_MUTED) return;
-  try {
-    const u = new SpeechSynthesisUtterance(t);
-    u.lang = "es-ES";
-    u.rate = 1.05;
-    u.pitch = 0.75;
-    speechSynthesis.cancel();
-    speechSynthesis.speak(u);
-  } catch (e) {}
-}
-
 const DON_DIABLO_AUDIO = new Audio("assets/correa/don_diablo.mp3");
 DON_DIABLO_AUDIO.volume = 0.85;
 const BUCARAM_BANDIDO_AUDIO = new Audio("assets/bucaram/bandido.mp3");

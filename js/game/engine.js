@@ -70,7 +70,6 @@ function startRound() {
   } else {
     G.phase = "intro";
     announce(G.round === 3 ? "RONDA FINAL" : "RONDA " + G.round, 60, 84, "#ffffff");
-    if (G.mode !== MODES.ONLINE || NET.isHost) say(G.round === 3 ? "Ronda final" : "Ronda " + G.round);
   }
 }
 
@@ -80,7 +79,6 @@ function onKO(loser) {
   G.roundWinner = loser.side ^ 1;
   announce("K.O.", 110, 130, "#ff3b3b");
   SFX.ko();
-  say("¡K.O.!");
 }
 
 function timeUp() {
@@ -88,7 +86,6 @@ function timeUp() {
   const [a, b] = G.f;
   G.roundWinner = a.hp > b.hp ? 0 : (b.hp > a.hp ? 1 : -1);
   announce("¡TIEMPO!", 90, 96, "#ffd23f");
-  say("¡Tiempo!");
 }
 
 function endRound() {
@@ -97,7 +94,6 @@ function endRound() {
   if (G.wins[0] >= 2 || G.wins[1] >= 2 || G.round >= 5) {
     G.matchWinner = G.wins[0] > G.wins[1] ? 0 : (G.wins[1] > G.wins[0] ? 1 : -1);
     scene = "result"; RES.t = 0; RES.idx = 0;
-    if (G.matchWinner >= 0) say("Gana " + G.f[G.matchWinner].def.name);
     SFX.confirm();
   } else {
     G.round++;
@@ -180,7 +176,7 @@ function updateFight() {
   let sim = true;
   if (G.slow > 0) { G.slow--; sim = G.slow % 3 === 0; }
   if (G.phase === "intro") {
-    if (G.phaseT === 62) { announce("¡PELEA!", 45, 110, "#ffd23f"); say("¡Pelea!"); }
+    if (G.phaseT === 62) announce("¡PELEA!", 45, 110, "#ffd23f");
     if (G.phaseT >= 100) { G.phase = "fight"; G.phaseT = 0; }
   } else if (G.phase === "fight") {
     if (G.mode !== MODES.TRAINING && --G.timer <= 0) { G.timer = 0; timeUp(); }
@@ -280,7 +276,7 @@ function updSelect() {
       if (n.back) { SFX.select(); if (SEL.done[0]) SEL.done[0] = false; else { netReset(); scene = "title"; updateOnlineOverlay(); return; } }
       else if (!SEL.done[0]) {
         moveCursor(0, n);
-        if (n.ok) { SEL.done[0] = true; SFX.confirm(); say(CHARS[SEL.c[0]].name); }
+        if (n.ok) { SEL.done[0] = true; SFX.confirm(); }
       }
       sendLobbyState();
       if (SEL.done[0] && SEL.done[1]) { if (++SEL.t > 45) { scene = "stage"; sendLobbyState(); } }
@@ -294,7 +290,7 @@ function updSelect() {
         const before = SEL.c[1];
         moveCursor(1, n);
         if (before !== SEL.c[1] || n.ok) {
-          if (n.ok) { SEL.done[1] = true; SFX.confirm(); say(CHARS[SEL.c[1]].name); }
+          if (n.ok) { SEL.done[1] = true; SFX.confirm(); }
           netSend({ type: "sel", c: SEL.c[1], done: SEL.done[1] });
         }
       }
@@ -303,13 +299,13 @@ function updSelect() {
     const n = navAll();
     const i = SEL.done[0] ? 1 : 0;
     if (n.back) { SFX.select(); if (SEL.done[1]) SEL.done[1] = false; else if (SEL.done[0]) SEL.done[0] = false; else { scene = "title"; return; } }
-    else if (!SEL.done[1]) { moveCursor(i, n); if (n.ok) { SEL.done[i] = true; SFX.confirm(); say(CHARS[SEL.c[i]].name); } }
+    else if (!SEL.done[1]) { moveCursor(i, n); if (n.ok) { SEL.done[i] = true; SFX.confirm(); } }
     if (SEL.done[0] && SEL.done[1]) { if (++SEL.t > 45) scene = "stage"; } else SEL.t = 0;
   } else {
     if (tap(["Escape", "Backspace"])) { SFX.select(); if (SEL.done[0] || SEL.done[1]) SEL.done = [false, false]; else { scene = "title"; return; } }
     for (let i = 0; i < 2; i++) {
       const n = nav(i);
-      if (!SEL.done[i]) { moveCursor(i, n); if (n.ok) { SEL.done[i] = true; SFX.confirm(); say(CHARS[SEL.c[i]].name); } }
+      if (!SEL.done[i]) { moveCursor(i, n); if (n.ok) { SEL.done[i] = true; SFX.confirm(); } }
     }
     if (SEL.done[0] && SEL.done[1]) { if (++SEL.t > 45) scene = "stage"; } else SEL.t = 0;
   }

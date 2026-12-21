@@ -79,7 +79,6 @@ class Fighter {
       playHuevas();
     } else {
       SFX.super();
-      say(isSecond ? "¡" + sp.name + "!" : sp.name);
     }
   }
 
