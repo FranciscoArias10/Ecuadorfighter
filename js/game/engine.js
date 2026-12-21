@@ -95,6 +95,9 @@ function endRound() {
     G.matchWinner = G.wins[0] > G.wins[1] ? 0 : (G.wins[1] > G.wins[0] ? 1 : -1);
     scene = "result"; RES.t = 0; RES.idx = 0;
     SFX.confirm();
+    if (G.matchWinner >= 0 && G.f[G.matchWinner] && G.f[G.matchWinner].def.id === "correa") {
+      playCorreaWin();
+    }
   } else {
     G.round++;
     startRound();

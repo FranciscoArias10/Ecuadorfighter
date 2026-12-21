@@ -105,6 +105,8 @@ const SFX = {
 
 const DON_DIABLO_AUDIO = new Audio("assets/correa/don_diablo.mp3");
 DON_DIABLO_AUDIO.volume = 0.85;
+const CORREA_WIN_AUDIO = new Audio("assets/correa/victoria.mp3");
+CORREA_WIN_AUDIO.volume = 0.90;
 const BUCARAM_BANDIDO_AUDIO = new Audio("assets/bucaram/bandido.mp3");
 BUCARAM_BANDIDO_AUDIO.volume = 0.92;
 const BUCARAM_ROCK_AUDIO = new Audio("assets/bucaram/rock_carcel.mp3");
@@ -131,6 +133,7 @@ function stopClip(a) {
 }
 
 function playDonDiablo() { playClip(DON_DIABLO_AUDIO); queueNetEv("don_diablo"); }
+function playCorreaWin() { playClip(CORREA_WIN_AUDIO); queueNetEv("correa_win"); }
 function playBandido()   { playClip(BUCARAM_BANDIDO_AUDIO); queueNetEv("bandido"); }
 function playRockCarcel() { playClip(BUCARAM_ROCK_AUDIO); queueNetEv("bucaram_rock"); }
 function playLenin()     { playClip(LENIN_AUDIO); queueNetEv("lenin_special"); }
@@ -141,6 +144,7 @@ function playHuevas() {
 }
 function stopAllClips()  {
   stopClip(DON_DIABLO_AUDIO);
+  stopClip(CORREA_WIN_AUDIO);
   stopClip(BUCARAM_BANDIDO_AUDIO);
   stopClip(BUCARAM_ROCK_AUDIO);
   stopClip(LENIN_AUDIO);
@@ -156,6 +160,7 @@ function queueNetEv(ev) {
 
 function playNetEv(ev) {
   if (ev === "don_diablo") playClip(DON_DIABLO_AUDIO);
+  else if (ev === "correa_win") playClip(CORREA_WIN_AUDIO);
   else if (ev === "bandido") playClip(BUCARAM_BANDIDO_AUDIO);
   else if (ev === "bucaram_rock") playClip(BUCARAM_ROCK_AUDIO);
   else if (ev === "lenin_special") playClip(LENIN_AUDIO);
@@ -163,6 +168,7 @@ function playNetEv(ev) {
   else if (ev === "huevas_2") playClip(REVISHHH_HUEVAS_2);
   else if (ev === "stop_clips") {
     stopClip(DON_DIABLO_AUDIO);
+    stopClip(CORREA_WIN_AUDIO);
     stopClip(BUCARAM_BANDIDO_AUDIO);
     stopClip(BUCARAM_ROCK_AUDIO);
     stopClip(LENIN_AUDIO);
