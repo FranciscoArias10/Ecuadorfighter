@@ -40,7 +40,7 @@ const SPRITE_META = {
     loco_1: [55, 176], loco_2: [73, 197], loco_3: [79, 168],
     loco_4: [47, 172], loco_5: [92, 155], loco_6: [53, 196],
     helicoptero: [145, 64],
-    crowd_1: [79, 132], crowd_2: [79, 132], crowd_3: [79, 132], crowd_4: [79, 132]
+    crowd_1: [123, 206], crowd_2: [123, 206], crowd_3: [123, 206], crowd_4: [123, 206]
   },
   lenin: {
     idle: [62, 152], walk_1: [62, 143], walk_2: [62, 152],

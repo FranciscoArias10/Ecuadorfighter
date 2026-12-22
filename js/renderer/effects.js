@@ -262,10 +262,24 @@ function drawProj(p) {
       const prevS = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
       const bPack = ASSETS.chars.bucaram;
-      const cIdx = (Math.floor(p.t / 4) % 4) + 1;
+      const cIdx = (Math.floor(p.t / 3) % 4) + 1;
       const cim = bPack && imgOk(bPack.spr[`crowd_${cIdx}`]) ? bPack.spr[`crowd_${cIdx}`] : null;
       if (cim) {
+        // Rebote + inclinación hacia adelante para que se sienta que corren con fuerza
+        const bounce = -Math.abs(Math.sin(p.t * 0.45 + (p.waveIdx || 0) * 1.2)) * 8;
+        ctx.save();
+        ctx.translate(0, bounce);
+        ctx.rotate(0.06);
         ctx.drawImage(cim, -cim.naturalWidth / 2, -cim.naturalHeight + 48);
+        ctx.restore();
+        // Polvo constante levantándose detrás de los pies al correr
+        for (let k = 0; k < 5; k++) {
+          const px = -125 + k * 48 + ((p.t * 5 + k * 13) % 24);
+          const py = 46 - ((p.t * 2 + k * 7) % 10);
+          const r = 6 + (k % 3) * 3;
+          ctx.fillStyle = k % 2 === 0 ? "rgba(255,248,230,0.68)" : "rgba(235,220,195,0.52)";
+          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
+        }
       } else {
         // Estampida de hinchas pixel-art corriendo con banderas y pancarta
         const shirts = ["#d6262f", "#ffd23f", "#1d4ed8", "#ffffff", "#d6262f", "#16a34a", "#ffd23f"];

@@ -101,27 +101,28 @@ function spawnCampaignPlane(o) {
   });
 }
 
-function spawnCrowdStampede(o, op, m, waveIdx = 0) {
-  const dir = o.facing || 1;
-  // La estampida nace detrás del borde por donde salta Abdalá y corre hacia él y el rival
-  const startX = dir > 0 ? -120 - waveIdx * 40 : W + 120 + waveIdx * 40;
+function spawnCrowdStampede(o, op, m, waveIdx = 0, fromFront = false) {
+  const dir = fromFront ? -(o.facing || 1) : (o.facing || 1);
+  // Salen tanto de atrás como de adelante corriendo hacia Abdalá y aplastando al rival
+  const startX = dir > 0 ? -170 : W + 170;
+  const isFinal = waveIdx === 3;
   mkProj(o, {
     kind: "crowd",
     x: startX,
     y: 48,
-    vx: dir * (10.2 + waveIdx * 0.4),
+    vx: dir * (10.6 + waveIdx * 0.3),
     vy: 0,
     size: 1.0,
     waveIdx,
-    dmg: waveIdx === 2 ? 62 : 42,
+    dmg: isFinal ? 58 : 34,
     hs: 20,
     bs: 10,
-    push: waveIdx === 2 ? 9.5 : 5.5,
+    push: isFinal ? 9.5 : 5.0,
     lvl: "low",
-    hits: 5,
+    hits: 4,
     multi: 10,
     heavy: true,
-    kd: waveIdx === 2,
+    kd: isFinal,
     chip: true,
     dir,
     sup: true
@@ -207,8 +208,8 @@ function updateProj() {
     }
     const d = G.f[p.owner.side ^ 1];
     const hs = 18 * p.size;
-    const hw = p.kind === "lyric" ? 50 * p.size : (p.kind === "crowd" ? 72 * p.size : hs);
-    const hh = p.kind === "lyric" ? 24 * p.size : (p.kind === "crowd" ? 56 * p.size : hs);
+    const hw = p.kind === "lyric" ? 50 * p.size : (p.kind === "crowd" ? 105 * p.size : hs);
+    const hh = p.kind === "lyric" ? 24 * p.size : (p.kind === "crowd" ? 76 * p.size : hs);
     const box = { x0: p.x - hw, x1: p.x + hw, y0: p.y - hh, y1: p.y + hh };
     if ((p.multi ? p.t - p.lastHit >= p.multi : true) && overlap(box, d.hurt())) {
       const dir = p.vx ? Math.sign(p.vx) : p.dir;

@@ -199,11 +199,12 @@ class Fighter {
       }
       if (this.y > 0 && this.vy < -16) this.vy = -16;
       if (m.t === m.st) {
-        spawnCrowdStampede(this, op, m, 0);
+        spawnCrowdStampede(this, op, m, 0, false); // desde atrás
         G.shake = Math.max(G.shake, 7);
       }
-      if (m.t === m.st + 24) spawnCrowdStampede(this, op, m, 1);
-      if (m.t === m.st + 48) spawnCrowdStampede(this, op, m, 2);
+      if (m.t === m.st + 14) spawnCrowdStampede(this, op, m, 1, true);  // desde adelante
+      if (m.t === m.st + 32) spawnCrowdStampede(this, op, m, 2, false); // desde atrás
+      if (m.t === m.st + 46) spawnCrowdStampede(this, op, m, 3, true);  // desde adelante (remate)
     }
     if (m.type === "rain" && act && (m.t - m.st) % 7 === 0) spawnRain(this, op, m);
     if (m.type === "handrain" && act) {
