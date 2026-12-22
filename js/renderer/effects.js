@@ -175,40 +175,82 @@ function drawProj(p) {
       const prevS = ctx.imageSmoothingEnabled;
       ctx.imageSmoothingEnabled = false;
       const bPack = ASSETS.chars.bucaram;
-      const pim = bPack && imgOk(bPack.spr.avion) ? bPack.spr.avion : null;
-      if (pim) {
-        ctx.drawImage(pim, -pim.naturalWidth / 2, -pim.naturalHeight / 2);
+      const him = bPack && (imgOk(bPack.spr.helicoptero) ? bPack.spr.helicoptero : (imgOk(bPack.spr.avion) ? bPack.spr.avion : null));
+      if (him) {
+        ctx.drawImage(him, -him.naturalWidth / 2, -him.naturalHeight / 2);
       } else {
-        // Bandera / pancarta detrás del avión
-        const wave = Math.sin(p.t * 0.4) * 3;
-        ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(-72, 2); ctx.lineTo(-102, 2 + wave); ctx.stroke();
-        ctx.fillStyle = "#ffe45e"; ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
-        ctx.fillRect(-194, -12 + wave, 92, 26); ctx.strokeRect(-194, -12 + wave, 92, 26);
-        ctx.fillStyle = "#d6262f"; ctx.fillRect(-194, 14 + wave, 92, 5);
-        ctx.save(); ctx.scale(p.dir, 1);
-        txt("¡EL LOCO!", p.dir > 0 ? -148 : 148, 2 + wave, 14, "#14110f", "center", null);
-        ctx.restore();
-        // Cola tricolor
-        ctx.fillStyle = "#ffd23f"; ctx.fillRect(-70, -28, 24, 10);
-        ctx.fillStyle = "#1d4ed8"; ctx.fillRect(-70, -18, 24, 9);
-        ctx.fillStyle = "#d6262f"; ctx.fillRect(-70, -9, 24, 9);
-        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5; ctx.strokeRect(-70, -28, 24, 28);
-        // Fuselaje blanco con franja roja de campaña
-        rrect(-64, -14, 128, 30, 14);
-        ctx.fillStyle = "#f4f4f0"; ctx.fill(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke();
-        ctx.fillStyle = "#d6262f"; ctx.fillRect(-56, 2, 114, 7);
-        // Ventanas cabina y pasajeros
+        // Helicóptero amarillo estilo Bell 206 (referencia del video "La Fuerza de los Pobres")
+        const bob = Math.sin(p.t * 0.35) * 2.5;
+        ctx.translate(0, bob);
+        // Aspas principales girando arriba (rotor blur)
+        const rLen = (p.t % 2 === 0) ? 94 : 68;
+        ctx.fillStyle = "rgba(30,30,30,0.72)";
+        ctx.fillRect(-rLen, -40, rLen * 2, 4);
+        ctx.fillStyle = "rgba(220,235,255,0.45)";
+        ctx.fillRect(-rLen + 8, -38, (rLen - 8) * 2, 2);
+        // Mástil del rotor
+        ctx.fillStyle = "#2b2b2b";
+        ctx.fillRect(-4, -38, 8, 12);
+        // Patines de aterrizaje (skids)
+        ctx.strokeStyle = OUT; ctx.lineWidth = 3;
+        ctx.fillStyle = "#3a3a3a";
+        ctx.fillRect(-20, 22, 5, 11);
+        ctx.fillRect(16, 22, 5, 11);
+        ctx.fillRect(-34, 31, 74, 5);
+        ctx.strokeRect(-34, 31, 74, 5);
+        // Cola amarilla larga + estabilizador trasero oscuro/blanco
+        ctx.fillStyle = "#ffd21f";
+        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(-26, -6);
+        ctx.lineTo(-102, -4);
+        ctx.lineTo(-102, 5);
+        ctx.lineTo(-26, 12);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Aleta vertical trasera (verde oscuro/negra + blanco como en el video)
+        ctx.fillStyle = "#1f3a2e";
+        ctx.beginPath();
+        ctx.moveTo(-98, -24); ctx.lineTo(-88, -24); ctx.lineTo(-96, 16); ctx.lineTo(-106, 16); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#f2f2f2";
+        ctx.fillRect(-100, 4, 8, 9);
+        // Rotor de cola girando
+        ctx.fillStyle = "rgba(30,30,30,0.75)";
+        const tr = (p.t % 2 === 0) ? 14 : 7;
+        ctx.fillRect(-105, -tr, 4, tr * 2);
+        // Fuselaje principal amarillo brillante con techo blanco
+        ctx.fillStyle = "#ffd21f";
+        ctx.beginPath();
+        ctx.moveTo(-34, 16);
+        ctx.quadraticCurveTo(-38, -24, 12, -24);
+        ctx.quadraticCurveTo(42, -24, 62, 6);
+        ctx.quadraticCurveTo(64, 18, 42, 22);
+        ctx.lineTo(-20, 22);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        // Techo blanco reflectivo
+        ctx.fillStyle = "#fffbe6";
+        ctx.fillRect(-12, -22, 34, 6);
+        // Franja naranja/roja inferior sutil
+        ctx.fillStyle = "#d95d18";
+        ctx.fillRect(-26, 14, 72, 4);
+        // Ventanas oscuras (parabrisas delantero + ventanillas laterales + puerta abierta)
+        ctx.fillStyle = "#1e2e2c";
+        ctx.beginPath();
+        ctx.moveTo(26, -15); ctx.lineTo(42, -12); ctx.lineTo(54, 4); ctx.lineTo(26, 4); ctx.closePath();
+        ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#7dd3fc";
-        ctx.fillRect(28, -9, 22, 10);
-        for (let wx = -36; wx <= 10; wx += 14) ctx.fillRect(wx, -8, 9, 8);
-        // Ala
-        ctx.fillStyle = "#d9d9d2";
-        ctx.fillRect(-14, 12, 52, 8); ctx.strokeRect(-14, 12, 52, 8);
-        // Hélice girando en la trompa
-        ctx.fillStyle = "#333";
-        const ph = (p.t % 2 === 0) ? 26 : 12;
-        ctx.fillRect(63, -ph, 5, ph * 2);
+        ctx.fillRect(31, -11, 8, 4);
+        // Ventanilla media + puerta oscura abierta de donde salta Abdalá
+        ctx.fillStyle = "#22312e";
+        ctx.fillRect(8, -13, 13, 16); ctx.strokeRect(8, -13, 13, 16);
+        ctx.fillStyle = "#111818";
+        ctx.fillRect(-14, -13, 17, 22); ctx.strokeRect(-14, -13, 17, 22);
+        // Banderín "¡EL LOCO!" colgando del patín / cola
+        const wave = Math.sin(p.t * 0.45) * 3;
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        ctx.fillRect(-44, 38 + wave * 0.4, 86, 3);
       }
       ctx.imageSmoothingEnabled = prevS;
       break;
