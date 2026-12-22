@@ -177,6 +177,9 @@ function drawProj(p) {
       const bPack = ASSETS.chars.bucaram;
       const him = bPack && (imgOk(bPack.spr.helicoptero) ? bPack.spr.helicoptero : (imgOk(bPack.spr.avion) ? bPack.spr.avion : null));
       if (him) {
+        const bob = Math.sin(p.t * 0.35) * 3;
+        ctx.translate(0, bob);
+        ctx.rotate(0.05); // Ligera inclinación hacia adelante al volar
         ctx.drawImage(him, -him.naturalWidth / 2, -him.naturalHeight / 2);
       } else {
         // Helicóptero amarillo estilo Bell 206 (referencia del video "La Fuerza de los Pobres")
