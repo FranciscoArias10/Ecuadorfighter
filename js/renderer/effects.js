@@ -90,17 +90,13 @@ function drawProj(p) {
   ctx.scale(p.dir * s, s);
   switch (p.kind) {
     case "banana": {
-      ctx.rotate(p.t * 0.35);
       const bSpr = ASSETS.chars.noboa && ASSETS.chars.noboa.spr && ASSETS.chars.noboa.spr.banana;
       if (imgOk(bSpr)) {
+        ctx.rotate(p.t * 0.35);
         const prevS = ctx.imageSmoothingEnabled;
         ctx.imageSmoothingEnabled = false;
         ctx.drawImage(bSpr, -bSpr.naturalWidth / 2, -bSpr.naturalHeight / 2);
         ctx.imageSmoothingEnabled = prevS;
-      } else {
-        ctx.beginPath(); ctx.arc(0, -6, 18, 0.35, Math.PI - 0.35); ctx.arc(0, -16, 17, Math.PI - 0.55, 0.55, true); ctx.closePath();
-        ctx.fillStyle = "#ffe135"; ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = OUT; ctx.stroke();
-        circ(-16, 0, 2.5, "#5a3b10", 0); circ(16, 0, 2.5, "#5a3b10", 0);
       }
       break;
     }
@@ -172,168 +168,32 @@ function drawProj(p) {
       txt("★", 0, -14, 10, "#fff", "center", null, '"Segoe UI Symbol",Arial');
       break;
     case "plane": {
-      const prevS = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = false;
       const bPack = ASSETS.chars.bucaram;
-      const him = bPack && (imgOk(bPack.spr.helicoptero) ? bPack.spr.helicoptero : (imgOk(bPack.spr.avion) ? bPack.spr.avion : null));
+      const him = bPack && imgOk(bPack.spr.helicoptero) ? bPack.spr.helicoptero : null;
       if (him) {
+        const prevS = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
         const bob = Math.sin(p.t * 0.35) * 3;
         ctx.translate(0, bob);
-        ctx.rotate(0.05); // Ligera inclinación hacia adelante al volar
+        ctx.rotate(0.05);
         ctx.drawImage(him, -him.naturalWidth / 2, -him.naturalHeight / 2);
-      } else {
-        // Helicóptero amarillo estilo Bell 206 (referencia del video "La Fuerza de los Pobres")
-        const bob = Math.sin(p.t * 0.35) * 2.5;
-        ctx.translate(0, bob);
-        // Aspas principales girando arriba (rotor blur)
-        const rLen = (p.t % 2 === 0) ? 94 : 68;
-        ctx.fillStyle = "rgba(30,30,30,0.72)";
-        ctx.fillRect(-rLen, -40, rLen * 2, 4);
-        ctx.fillStyle = "rgba(220,235,255,0.45)";
-        ctx.fillRect(-rLen + 8, -38, (rLen - 8) * 2, 2);
-        // Mástil del rotor
-        ctx.fillStyle = "#2b2b2b";
-        ctx.fillRect(-4, -38, 8, 12);
-        // Patines de aterrizaje (skids)
-        ctx.strokeStyle = OUT; ctx.lineWidth = 3;
-        ctx.fillStyle = "#3a3a3a";
-        ctx.fillRect(-20, 22, 5, 11);
-        ctx.fillRect(16, 22, 5, 11);
-        ctx.fillRect(-34, 31, 74, 5);
-        ctx.strokeRect(-34, 31, 74, 5);
-        // Cola amarilla larga + estabilizador trasero oscuro/blanco
-        ctx.fillStyle = "#ffd21f";
-        ctx.strokeStyle = OUT; ctx.lineWidth = 2.5;
-        ctx.beginPath();
-        ctx.moveTo(-26, -6);
-        ctx.lineTo(-102, -4);
-        ctx.lineTo(-102, 5);
-        ctx.lineTo(-26, 12);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Aleta vertical trasera (verde oscuro/negra + blanco como en el video)
-        ctx.fillStyle = "#1f3a2e";
-        ctx.beginPath();
-        ctx.moveTo(-98, -24); ctx.lineTo(-88, -24); ctx.lineTo(-96, 16); ctx.lineTo(-106, 16); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#f2f2f2";
-        ctx.fillRect(-100, 4, 8, 9);
-        // Rotor de cola girando
-        ctx.fillStyle = "rgba(30,30,30,0.75)";
-        const tr = (p.t % 2 === 0) ? 14 : 7;
-        ctx.fillRect(-105, -tr, 4, tr * 2);
-        // Fuselaje principal amarillo brillante con techo blanco
-        ctx.fillStyle = "#ffd21f";
-        ctx.beginPath();
-        ctx.moveTo(-34, 16);
-        ctx.quadraticCurveTo(-38, -24, 12, -24);
-        ctx.quadraticCurveTo(42, -24, 62, 6);
-        ctx.quadraticCurveTo(64, 18, 42, 22);
-        ctx.lineTo(-20, 22);
-        ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        // Techo blanco reflectivo
-        ctx.fillStyle = "#fffbe6";
-        ctx.fillRect(-12, -22, 34, 6);
-        // Franja naranja/roja inferior sutil
-        ctx.fillStyle = "#d95d18";
-        ctx.fillRect(-26, 14, 72, 4);
-        // Ventanas oscuras (parabrisas delantero + ventanillas laterales + puerta abierta)
-        ctx.fillStyle = "#1e2e2c";
-        ctx.beginPath();
-        ctx.moveTo(26, -15); ctx.lineTo(42, -12); ctx.lineTo(54, 4); ctx.lineTo(26, 4); ctx.closePath();
-        ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "#7dd3fc";
-        ctx.fillRect(31, -11, 8, 4);
-        // Ventanilla media + puerta oscura abierta de donde salta Abdalá
-        ctx.fillStyle = "#22312e";
-        ctx.fillRect(8, -13, 13, 16); ctx.strokeRect(8, -13, 13, 16);
-        ctx.fillStyle = "#111818";
-        ctx.fillRect(-14, -13, 17, 22); ctx.strokeRect(-14, -13, 17, 22);
-        // Banderín "¡EL LOCO!" colgando del patín / cola
-        const wave = Math.sin(p.t * 0.45) * 3;
-        ctx.fillStyle = "rgba(255,255,255,0.4)";
-        ctx.fillRect(-44, 38 + wave * 0.4, 86, 3);
+        ctx.imageSmoothingEnabled = prevS;
       }
-      ctx.imageSmoothingEnabled = prevS;
       break;
     }
     case "crowd": {
-      const prevS = ctx.imageSmoothingEnabled;
-      ctx.imageSmoothingEnabled = false;
       const bPack = ASSETS.chars.bucaram;
       const cIdx = (Math.floor(p.t / 3) % 4) + 1;
       const cim = bPack && imgOk(bPack.spr[`crowd_${cIdx}`]) ? bPack.spr[`crowd_${cIdx}`] : null;
       if (cim) {
-        // Rebote + inclinación hacia adelante para que se sienta que corren con fuerza
+        const prevS = ctx.imageSmoothingEnabled;
+        ctx.imageSmoothingEnabled = false;
         const bounce = -Math.abs(Math.sin(p.t * 0.45 + (p.waveIdx || 0) * 1.2)) * 8;
-        ctx.save();
         ctx.translate(0, bounce);
         ctx.rotate(0.06);
         ctx.drawImage(cim, -cim.naturalWidth / 2, -cim.naturalHeight + 48);
-        ctx.restore();
-        // Polvo constante levantándose detrás de los pies al correr
-        for (let k = 0; k < 5; k++) {
-          const px = -125 + k * 48 + ((p.t * 5 + k * 13) % 24);
-          const py = 46 - ((p.t * 2 + k * 7) % 10);
-          const r = 6 + (k % 3) * 3;
-          ctx.fillStyle = k % 2 === 0 ? "rgba(255,248,230,0.68)" : "rgba(235,220,195,0.52)";
-          ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
-        }
-      } else {
-        // Estampida de hinchas pixel-art corriendo con banderas y pancarta
-        const shirts = ["#d6262f", "#ffd23f", "#1d4ed8", "#ffffff", "#d6262f", "#16a34a", "#ffd23f"];
-        const skins  = ["#c9946a", "#a97149", "#e0b38e", "#8d5b3c", "#d4a27c", "#b98258", "#c9946a"];
-        const count = 7;
-        for (let i = 0; i < count; i++) {
-          const ox = -64 + i * 20;
-          const run = Math.abs(Math.sin(p.t * 0.45 + i * 1.1));
-          const oy = 18 - run * 12;
-          const leg = Math.sin(p.t * 0.55 + i * 1.3) * 8;
-          const armUp = (i + Math.floor(p.t / 5)) % 2 === 0;
-          // Piernas
-          ctx.fillStyle = "#222938";
-          ctx.fillRect(ox - 5 + leg * 0.5, oy + 20, 5, 16);
-          ctx.fillRect(ox + 1 - leg * 0.5, oy + 20, 5, 16);
-          // Torso
-          ctx.fillStyle = shirts[(i + (p.waveIdx || 0)) % shirts.length];
-          ctx.strokeStyle = OUT; ctx.lineWidth = 2;
-          ctx.fillRect(ox - 8, oy, 16, 22);
-          ctx.strokeRect(ox - 8, oy, 16, 22);
-          // Brazos alzados saludando
-          ctx.fillStyle = skins[i % skins.length];
-          ctx.fillRect(ox - 11, armUp ? oy - 12 : oy - 2, 4, 14);
-          ctx.fillRect(ox + 7, armUp ? oy - 14 : oy - 4, 4, 14);
-          // Cabeza + gorra/pelo
-          ctx.fillRect(ox - 6, oy - 13, 12, 12);
-          ctx.strokeRect(ox - 6, oy - 13, 12, 12);
-          ctx.fillStyle = i % 3 === 0 ? "#d6262f" : "#1a1412";
-          ctx.fillRect(ox - 6, oy - 16, 12, 5);
-          // Banderitas y pancarta
-          if (i === 1 || i === 5) {
-            ctx.fillStyle = "#6b4423"; ctx.fillRect(ox + 9, oy - 42, 3, 30);
-            ctx.fillStyle = i === 1 ? "#ffd23f" : "#d6262f";
-            ctx.fillRect(ox + 12, oy - 42, 18, 11);
-            ctx.strokeRect(ox + 12, oy - 42, 18, 11);
-          }
-          if (i === 3 && (p.waveIdx || 0) === 1) {
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(ox - 34, oy - 46, 68, 22);
-            ctx.strokeRect(ox - 34, oy - 46, 68, 22);
-            ctx.fillStyle = "#d6262f";
-            ctx.fillRect(ox - 34, oy - 26, 68, 3);
-            ctx.save(); ctx.scale(p.dir, 1);
-            txt("¡ABDALÁ!", p.dir > 0 ? ox : -ox, oy - 35, 11, "#14110f", "center", null);
-            ctx.restore();
-          }
-        }
-        // Polvo levantado por la estampida
-        ctx.fillStyle = "rgba(255,245,220,0.6)";
-        for (let k = 0; k < 4; k++) {
-          circ(-68 + k * 24 + ((p.t * 3 + k * 9) % 14), 46, 7 + (k % 2) * 3, "rgba(255,245,220,0.55)", 0);
-        }
+        ctx.imageSmoothingEnabled = prevS;
       }
-      ctx.imageSmoothingEnabled = prevS;
       break;
     }
     case "palmhand": {
