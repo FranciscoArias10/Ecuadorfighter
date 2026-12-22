@@ -59,6 +59,13 @@ addEventListener("keydown", (e) => {
 });
 addEventListener("keyup", (e) => { keys[e.code] = false; });
 addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
+// Desbloquea la música al primer clic/toque en cualquier parte (incluye menú online y móvil)
+for (const ev of ["pointerdown", "mousedown", "touchstart", "click"]) {
+  addEventListener(ev, () => initAudio(), { capture: true, passive: true });
+}
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !AUDIO_MUTED && typeof syncBGM === "function") syncBGM(scene, true);
+});
 
 function canvasPos(e) {
   const r = cv.getBoundingClientRect();
@@ -182,4 +189,5 @@ bindOnlineUI();
 if (typeof bindTouchControls === "function") bindTouchControls();
 updateOnlineOverlay();
 checkUrlRoomInvite();
+if (typeof syncBGM === "function") syncBGM(scene, true);
 requestAnimationFrame(frame);

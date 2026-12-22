@@ -6,33 +6,62 @@
 let AC = null;
 let AUDIO_MUTED = false;
 let currentBGM = null;
-let bgmUnlocked = false;
+let bgmBlocked = false;
+let bgmPending = false;
 
 const BGM_TITLE = new Audio("assets/music/title_pasillo.mp3");
 BGM_TITLE.loop = true;
+BGM_TITLE.preload = "auto";
 BGM_TITLE.volume = 0.42;
 const BGM_SELECT = new Audio("assets/music/select_sanjuanito.mp3");
 BGM_SELECT.loop = true;
+BGM_SELECT.preload = "auto";
 BGM_SELECT.volume = 0.46;
 
-function syncBGM(sc) {
+function syncBGM(sc, forceRetry = false) {
   let target = null;
-  if (!AUDIO_MUTED && bgmUnlocked) {
+  if (!AUDIO_MUTED) {
     if (sc === "title" || sc === "online" || sc === "controls") target = BGM_TITLE;
     else if (sc === "select" || sc === "stage") target = BGM_SELECT;
   }
-  if (target === currentBGM) return;
-  if (currentBGM) {
+  if (!forceRetry && target === currentBGM) {
+    if (target && target.paused && !bgmBlocked && !bgmPending) forceRetry = true;
+    else return;
+  }
+  if (!forceRetry && bgmBlocked && target === BGM_TITLE && currentBGM === null) return;
+  if (bgmPending && target === currentBGM) return;
+  if (currentBGM && currentBGM !== target) {
     try { currentBGM.pause(); } catch (e) {}
   }
   currentBGM = target;
   if (target) {
     try {
+      bgmPending = true;
       const p = target.play();
-      if (p && p.catch) p.catch(() => { currentBGM = null; });
+      if (p && p.then) {
+        p.then(() => {
+          bgmPending = false;
+          if (AUDIO_MUTED || currentBGM !== target) {
+            try { target.pause(); } catch (e) {}
+            return;
+          }
+          bgmBlocked = false;
+        }).catch(() => {
+          bgmPending = false;
+          if (currentBGM === target) currentBGM = null;
+          bgmBlocked = true;
+        });
+      } else {
+        bgmPending = false;
+        bgmBlocked = false;
+      }
     } catch (e) {
+      bgmPending = false;
+      bgmBlocked = true;
       currentBGM = null;
     }
+  } else {
+    bgmPending = false;
   }
 }
 
@@ -42,8 +71,8 @@ function toggleMute() {
     stopAllClips();
     if (currentBGM) { try { currentBGM.pause(); } catch (e) {} currentBGM = null; }
   } else if (typeof scene !== "undefined") {
-    bgmUnlocked = true;
-    syncBGM(scene);
+    bgmBlocked = false;
+    syncBGM(scene, true);
   }
   return AUDIO_MUTED;
 }
@@ -52,9 +81,11 @@ function initAudio() {
   if (!AC) {
     try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
   }
-  if (AC && AC.state === "suspended") AC.resume();
-  bgmUnlocked = true;
-  if (typeof scene !== "undefined") syncBGM(scene);
+  if (AC && AC.state === "suspended") AC.resume().catch(() => {});
+  if (!AUDIO_MUTED && typeof scene !== "undefined") {
+    bgmBlocked = false;
+    syncBGM(scene, true);
+  }
 }
 
 function tone(f, d, type = "square", v = 0.12, slide = 0) {

@@ -99,7 +99,7 @@ const SPRITE_META = {
 const CHAR_SPECIAL_SPR = { correa: "correazo", lucio: "special", bucaram: "special", lenin: "special", noboa: "special", luisa: "special", revishhh: "special", luisao: "special" };
 const CHAR_SUPER_SPR   = { correa: "sabatina", lucio: "super",   bucaram: "super",   lenin: "super",   noboa: "super",   luisa: "super",   revishhh: "super",   luisao: "super" };
 
-const ASSET_VER = "20261222c";
+const ASSET_VER = "20261222d";
 
 function loadImg(src) {
   const im = new Image();
