@@ -19,13 +19,13 @@ const SPRITE_META = {
     don_diablo_4: [52, 172], don_diablo_5: [52, 172], don_diablo_6: [60, 184]
   },
   lucio: {
-    idle: [53, 172], walk_1: [50, 174], walk_2: [48, 174],
+    idle: [55, 172], walk_1: [50, 174], walk_2: [48, 174],
     walk_a: [53, 174], walk_pass_a: [46, 179], walk_b: [50, 174], walk_pass_b: [47, 178],
-    wf_1: [59, 172], wf_2: [48, 176], wf_3: [54, 170], wf_4: [58, 173], wf_5: [48, 176], wf_6: [52, 173],
-    crouch: [46, 129], jump: [49, 169], block: [53, 169],
-    punch: [45, 154], kick: [50, 155], crouch_punch: [42, 120], crouch_kick: [53, 104],
-    jump_punch: [53, 143], jump_kick: [51, 123], hit: [51, 152], ko: [89, 52], win: [41, 165],
-    special: [67, 137], super: [52, 155], select_pose: [43, 163]
+    wf_1: [65, 172], wf_2: [51, 181], wf_3: [61, 170], wf_4: [60, 197], wf_5: [54, 198], wf_6: [53, 176],
+    crouch: [54, 137], jump: [58, 166], block: [51, 170],
+    punch: [70, 172], kick: [75, 177], crouch_punch: [68, 137], crouch_kick: [76, 134],
+    jump_punch: [53, 143], jump_kick: [51, 123], hit: [67, 169], ko: [97, 63], win: [55, 181],
+    special: [96, 153], super: [96, 153], select_pose: [55, 181]
   },
   bucaram: {
     idle: [53, 172], walk_1: [52, 171], walk_2: [52, 171],
@@ -99,7 +99,7 @@ const SPRITE_META = {
 const CHAR_SPECIAL_SPR = { correa: "correazo", lucio: "special", bucaram: "special", lenin: "special", noboa: "special", luisa: "special", revishhh: "special", luisao: "special" };
 const CHAR_SUPER_SPR   = { correa: "sabatina", lucio: "super",   bucaram: "super",   lenin: "super",   noboa: "super",   luisa: "super",   revishhh: "super",   luisao: "super" };
 
-const ASSET_VER = "20261226a";
+const ASSET_VER = "20261226b";
 
 function loadImg(src) {
   const im = new Image();
