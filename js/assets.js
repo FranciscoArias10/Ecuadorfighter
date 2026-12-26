@@ -40,7 +40,7 @@ const SPRITE_META = {
     loco_1: [55, 176], loco_2: [73, 197], loco_3: [79, 168],
     loco_4: [47, 172], loco_5: [92, 155], loco_6: [53, 196],
     helicoptero: [145, 64],
-    crowd_1: [123, 206], crowd_2: [123, 206], crowd_3: [123, 206], crowd_4: [123, 206]
+    crowd_1: [209, 212], crowd_2: [207, 212], crowd_3: [209, 212], crowd_4: [212, 212]
   },
   lenin: {
     idle: [62, 152], walk_1: [62, 143], walk_2: [62, 152],
@@ -99,7 +99,7 @@ const SPRITE_META = {
 const CHAR_SPECIAL_SPR = { correa: "correazo", lucio: "special", bucaram: "special", lenin: "special", noboa: "special", luisa: "special", revishhh: "special", luisao: "special" };
 const CHAR_SUPER_SPR   = { correa: "sabatina", lucio: "super",   bucaram: "super",   lenin: "super",   noboa: "super",   luisa: "super",   revishhh: "super",   luisao: "super" };
 
-const ASSET_VER = "20261222d";
+const ASSET_VER = "20261226a";
 
 function loadImg(src) {
   const im = new Image();
